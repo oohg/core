@@ -13,6 +13,20 @@
  * Use #nnn to refer to an issue.
  * Use #nnn-PRG to refer to a pull request.
  */
+2026-12-07 12:00 UTC+0100 Miguel Ingles <miguelsuizowin@gmail.com>
+  * core\include\i_windefs.ch
+    + WM_SETCURSOR.
+  * core\source\h_form.prg
+    + New DATA bClickOutside of TFormModal. It's evaluated (once) when a
+      window disabled by the active modal window is clicked: Windows and
+      Wine send WM_SETCURSOR with HTERROR and the mouse button message.
+      Then the "blocked window" beep is not played.
+  * core\source\h_grid.prg
+    ! In-place edition of GRID, BROWSE and XBROWSE (modal window without
+      caption): a click outside the cell cancels the edition, like Esc.
+      Before, the cell was not closed (only a beep) under Windows and Wine.
+  ; See sample grid\s043.prg at https://github.com/oohg/samples
+
 2026-11-25 12:30 UTC+0100 Miguel Ingles <miguelsuizowin@gmail.com>
   * core\include\i_menu.ch
   * core\source\h_menu.prg
