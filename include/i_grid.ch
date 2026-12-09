@@ -90,7 +90,6 @@ STANDARD VERSION
  * At runtime: oGrid:MultiLineHeaders := .T. / .F. / nPixels (fixed height)
  * See METHOD MultiLineHeaders in h_grid.prg. Also available in BROWSE and XBROWSE.
  */
-
 #command @ <row>, <col> GRID <name> ;
       [ OBJ <obj> ] ;
       [ <dummy: OF, PARENT> <parent> ] ;
