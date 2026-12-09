@@ -84,6 +84,7 @@ WINDOWS MESSAGES
 #define WM_SHOWWINDOW                 24
 #define WM_ACTIVATEAPP                28
 #define WM_CANCELMODE                 31
+#define WM_SETCURSOR                  32
 #define WM_MOUSEACTIVATE              33
 #define WM_PAINTICON                  38
 #define WM_ICONERASEBKGND             39
