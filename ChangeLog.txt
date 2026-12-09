@@ -102,7 +102,7 @@
 2025-09-30 09:49 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\oohg_hb.hbc
     ! Lib vfw32 was addeded for MinGW builds.
-  ; Thanks to José M. C. Quintas.
+  ; Thanks to JosÃ© M. C. Quintas.
   #645
 
 2025-09-30 01:00 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
@@ -216,7 +216,7 @@
   + core\oohg_hbprinter.hbp
   + core\oohg_main.hbp
   + core\oohg_miniprint.hbp
-  ; Thanks to José M. C. Quintas.
+  ; Thanks to JosÃ© M. C. Quintas.
   #633-PR
 
 2025-07-14 23:09 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
@@ -2203,7 +2203,6 @@
       removed or .F. if not.
     * Method ActiveFramePush now returns the just addeed frame.
     + Method Release: added support for releasing the new stack.
-ÿ #4?
 
 2021-07-02 14:58 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\oohg.hbc

@@ -1968,6 +1968,20 @@ FUNCTION _OOHG_TForm_Events2( Self, hWnd, nMsg, wParam, lParam ) // CLASS TForm
 
       RETURN 0
 
+   case nMsg == WM_SETCURSOR .AND. hb_bitAnd( lParam, 0xFFFF ) == 0xFFFE .AND. ;
+        AScan( { WM_LBUTTONDOWN, WM_RBUTTONDOWN, WM_MBUTTONDOWN }, hb_bitAnd( hb_bitShift( lParam, -16 ), 0xFFFF ) ) > 0 .AND. ;
+        _OOHG_ModalClickOutside( hWnd )
+
+      /*
+       * Contributed by Miguel Ingles: click outside a modal window.
+       * When a window disabled by a modal one is clicked, Windows and Wine send
+       * WM_SETCURSOR with LOWORD( lParam ) = HTERROR (-2) and HIWORD( lParam ) =
+       * the mouse button message. If the active modal window has bClickOutside
+       * (for example, the in-place edition of GRID, which is cancelled like with
+       * Esc), it's evaluated and 1 is returned to avoid the "blocked window" beep.
+       */
+      Return 1
+
    otherwise
 
       return ::TWindow:Events( hWnd, nMsg, wParam, lParam )
@@ -1975,6 +1989,30 @@ FUNCTION _OOHG_TForm_Events2( Self, hWnd, nMsg, wParam, lParam ) // CLASS TForm
    EndCase
 
    Return nil
+
+
+/*
+ * Contributed by Miguel Ingles: evaluates bClickOutside of the active modal
+ * window when another window (hWnd) disabled by it is clicked. Only once, and
+ * not when the modal window is disabled (for example, by a message box).
+ */
+STATIC FUNCTION _OOHG_ModalClickOutside( hWnd )
+
+   LOCAL oModal, bBlock
+
+   IF Len( _OOHG_ActiveModal ) == 0
+      RETURN .F.
+   ENDIF
+   oModal := ATail( _OOHG_ActiveModal )
+   IF ! HB_ISBLOCK( oModal:bClickOutside ) .OR. ! ValidHandler( oModal:hWnd ) .OR. ;
+      oModal:hWnd == hWnd .OR. ! IsWindowEnabled( oModal:hWnd )
+      RETURN .F.
+   ENDIF
+   bBlock := oModal:bClickOutside
+   oModal:bClickOutside := NIL
+   Eval( bBlock )
+
+   RETURN .T.
 
 
 #pragma BEGINDUMP
@@ -2245,6 +2283,7 @@ CLASS TFormModal FROM TForm
    DATA Type           INIT "M" READONLY
    DATA LockedForms    INIT {}
    DATA oPrevWindow    INIT NIL
+   DATA bClickOutside  INIT NIL       // Evaluated on a click on a window disabled by this one
 
    METHOD Define
    METHOD Visible      SETGET
