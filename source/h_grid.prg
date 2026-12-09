@@ -6931,6 +6931,11 @@ METHOD CreateWindow( uValue, nRow, nCol, nWidth, nHeight, cFontName, nFontSize, 
       IF HB_ISOBJECT( ::oGrid )
          ::oGrid:ActiveTGridCtrl := Self
       ENDIF
+      // Contributed by Miguel Ingles: a click outside the cell cancels the edition,
+      // like Esc (see _OOHG_ModalClickOutside in h_form.prg)
+      IF ::oWindow:Type == "M"
+         ::oWindow:bClickOutside := { || Eval( ::bCancel ) }
+      ENDIF
       ::oWindow:Activate()
    ENDIF
    IF HB_ISOBJECT( ::oGrid )
@@ -7212,6 +7217,11 @@ METHOD CreateWindow( uValue, nRow, nCol, nWidth, nHeight, cFontName, nFontSize, 
    IF HB_ISOBJECT( ::oWindow )
       IF HB_ISOBJECT( ::oGrid )
          ::oGrid:ActiveTGridCtrl := Self
+      ENDIF
+      // Contributed by Miguel Ingles: a click outside the cell cancels the edition,
+      // like Esc (see _OOHG_ModalClickOutside in h_form.prg)
+      IF ::oWindow:Type == "M"
+         ::oWindow:bClickOutside := { || Eval( ::bCancel ) }
       ENDIF
       ::oWindow:Activate()
    ENDIF
