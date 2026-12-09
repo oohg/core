@@ -1,5 +1,5 @@
 /*
- * $Id: ChangeLog.txt $
+ * $Id$
  */
 /*
  * Use this format for the entry headers:
