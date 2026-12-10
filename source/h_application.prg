@@ -2593,7 +2593,10 @@ METHOD WinMHRelease CLASS TApplication
    IF HB_ISOBJECT( ::oWinMH )
       IF ::oWinMH:Active
          IF ::oWinMHCount == 1
-            ::oWinMH:Release()
+            IF ! ::oWinMH:lReleasing
+               ::oWinMH:lReleasing := .T.
+               _ReleaseWindowList( { ::oWinMH } )
+            ENDIF
             ::oWinMH := NIL
          ENDIF
          ::oWinMHCount --
@@ -2608,7 +2611,6 @@ METHOD WinMHRelease CLASS TApplication
    ENDIF
 
    RETURN ( ::oWinMH )
-
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 METHOD CollectGarbage( lAll ) CLASS TApplication

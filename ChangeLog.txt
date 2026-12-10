@@ -13,6 +13,12 @@
  * Use #nnn to refer to an issue.
  * Use #nnn-PRG to refer to a pull request.
  */
+ 
+2026-12-09 23:19 UTC+0100 Miguel Ingles <miguelsuizowin@gmail.com>
+  * core\source\h_application.prg
+    ! Non top modal window can't be released. Program terminated.
+  #656
+
 2026-11-25 12:30 UTC+0100 Miguel Ingles <miguelsuizowin@gmail.com>
   * core\include\i_menu.ch
   * core\source\h_menu.prg
