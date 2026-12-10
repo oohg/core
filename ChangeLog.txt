@@ -19,6 +19,30 @@
     ! Non top modal window can't be released. Program terminated.
   #656
 
+2026-12-07 12:10 UTC+0100 Miguel Ingles <miguelsuizowin@gmail.com>
+  * core\source\h_tree.prg
+    * Default colors of the selected node (without SELCOLOR). The
+      background was BLUE (0,0,255) with FONTCOLOR text (black by default),
+      hard to read. Now they are like GRID: light blue {204,232,255} when
+      the control has the focus and gray {200,200,200} when it hasn't,
+      with FONTCOLOR text. Also used for the drop target while dragging.
+      With SELCOLOR nothing changes.
+  ; See sample tree\s009.prg at https://github.com/oohg/samples
+
+2026-12-07 12:00 UTC+0100 Miguel Ingles <miguelsuizowin@gmail.com>
+  * core\include\i_windefs.ch
+    + WM_SETCURSOR.
+  * core\source\h_form.prg
+    + New DATA bClickOutside of TFormModal. It's evaluated (once) when a
+      window disabled by the active modal window is clicked: Windows and
+      Wine send WM_SETCURSOR with HTERROR and the mouse button message.
+      Then the "blocked window" beep is not played.
+  * core\source\h_grid.prg
+    ! In-place edition of GRID, BROWSE and XBROWSE (modal window without
+      caption): a click outside the cell cancels the edition, like Esc.
+      Before, the cell was not closed (only a beep) under Windows and Wine.
+  ; See sample grid\s043.prg at https://github.com/oohg/samples
+
 2026-11-25 12:30 UTC+0100 Miguel Ingles <miguelsuizowin@gmail.com>
   * core\include\i_menu.ch
   * core\source\h_menu.prg

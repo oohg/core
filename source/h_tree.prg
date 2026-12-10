@@ -78,7 +78,7 @@ CLASS TTree FROM TControl
    DATA InitValue            INIT Nil
    DATA SetImageListCommand  INIT TVM_SETIMAGELIST
    DATA bOnEnter             INIT Nil
-   DATA aSelColor            INIT BLUE             // background color of the select node
+   DATA aSelColor            INIT NIL              // background color of the select node (NIL = default colors)
    DATA OnLabelEdit          INIT Nil
    DATA Valid                INIT Nil
    DATA aTreeRO              INIT {}
@@ -2586,11 +2586,40 @@ HB_FUNC( TREEVIEW_LABELVALUE )          /* FUNCTION TreeView_LabelValue( lParam 
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
+/*
+ * Contributed by Miguel Ingles: colors of the selected node.
+ * With SELCOLOR it's painted as before (SELCOLOR background, FONTCOLOR text).
+ * Without SELCOLOR the background was BLUE (0,0,255) and the text FONTCOLOR
+ * (black by default), hard to read. Now the same colors as the GRID are used:
+ * light blue with focus and gray without focus (TVS_SHOWSELALWAYS keeps the
+ * selection visible), with FONTCOLOR text.
+ */
+static void TTree_SelectedColors( PHB_ITEM pSelf, POCTRL oSelf, LPNMTVCUSTOMDRAW lptvcd )
+{
+   long lSelColor;
+
+   _OOHG_Send( pSelf, s_aSelColor );
+   hb_vmSend( 0 );
+
+   if( _OOHG_DetermineColor( hb_param( -1, HB_IT_ANY ), &lSelColor ) )
+   {
+      /* SELCOLOR: as before */
+      lptvcd->clrText = ( ( oSelf->lFontColor == -1 ) ? GetSysColor( COLOR_WINDOW ) : (COLORREF) oSelf->lFontColor );
+      lptvcd->clrTextBk = (COLORREF) lSelColor;
+   }
+   else
+   {
+      /* Default: light blue with focus, gray without focus */
+      lptvcd->clrText = ( ( oSelf->lFontColor == -1 ) ? GetSysColor( COLOR_WINDOWTEXT ) : (COLORREF) oSelf->lFontColor );
+      lptvcd->clrTextBk = ( GetFocus() == oSelf->hWnd ) ? RGB( 204, 232, 255 ) : RGB( 200, 200, 200 );
+   }
+}
+
+/*--------------------------------------------------------------------------------------------------------------------------------*/
 int Treeview_Notify_CustomDraw( PHB_ITEM pSelf, LPARAM lParam, BOOL lOnDrag )
 {
    LPNMTVCUSTOMDRAW lptvcd = (LPNMTVCUSTOMDRAW) lParam;
    POCTRL oSelf = _OOHG_GetControlInfo( pSelf );
-   long lSelColor;
 
    /* stage 1: whole control */
    if( lptvcd->nmcd.dwDrawStage == CDDS_PREPAINT )
@@ -2607,19 +2636,7 @@ int Treeview_Notify_CustomDraw( PHB_ITEM pSelf, LPARAM lParam, BOOL lOnDrag )
          if( (HTREEITEM) lptvcd->nmcd.dwItemSpec == TreeView_GetDropHilight( oSelf->hWnd ) )
          {
             /* get selected item's color */
-            _OOHG_Send( pSelf, s_aSelColor );
-            hb_vmSend( 0 );
-
-            lptvcd->clrText = ( ( oSelf->lFontColor == -1 ) ? GetSysColor( COLOR_WINDOW ) : (COLORREF) oSelf->lFontColor );
-
-            if( _OOHG_DetermineColor( hb_param( -1, HB_IT_ANY ), &lSelColor ) )
-            {
-               lptvcd->clrTextBk = (COLORREF) lSelColor;
-            }
-            else
-            {
-               lptvcd->clrTextBk = ( ( oSelf->lFontColor == -1 ) ? GetSysColor( COLOR_WINDOWTEXT ) : (COLORREF) oSelf->lFontColor );
-            }
+            TTree_SelectedColors( pSelf, oSelf, lptvcd );
          }
          else
          {
@@ -2630,19 +2647,7 @@ int Treeview_Notify_CustomDraw( PHB_ITEM pSelf, LPARAM lParam, BOOL lOnDrag )
       else if( lptvcd->nmcd.uItemState & CDIS_SELECTED )
       {
          /* get selected item's color */
-         _OOHG_Send( pSelf, s_aSelColor );
-         hb_vmSend( 0 );
-
-         lptvcd->clrText = ( ( oSelf->lFontColor == -1 ) ? GetSysColor( COLOR_WINDOW ) : (COLORREF) oSelf->lFontColor );
-
-         if( _OOHG_DetermineColor( hb_param( -1, HB_IT_ANY ), &lSelColor ) )
-         {
-            lptvcd->clrTextBk = (COLORREF) lSelColor;
-         }
-         else
-         {
-            lptvcd->clrTextBk = ( ( oSelf->lFontColor == -1 ) ? GetSysColor( COLOR_WINDOWTEXT ) : (COLORREF) oSelf->lFontColor );
-         }
+         TTree_SelectedColors( pSelf, oSelf, lptvcd );
       }
       else
       {
