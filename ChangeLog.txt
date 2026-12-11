@@ -17,6 +17,7 @@
 2026-12-09 23:19 UTC+0100 Miguel Ingles <miguelsuizowin@gmail.com>
   * core\source\h_application.prg
     ! Non top modal window can't be released. Program terminated.
+    ; Thanks to Walter Fedeli for the fix.
   #656
 
 2026-12-07 12:10 UTC+0100 Miguel Ingles <miguelsuizowin@gmail.com>
