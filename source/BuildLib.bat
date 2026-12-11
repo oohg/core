@@ -126,7 +126,7 @@ rem -info to see informational messages
 :TEST_HM3264
 
    shift
-   if exist "%HG_START_DP_BUILDLIB_BAT%\BuildLib3264.bat" goto BUILDLIB_HM32
+   if exist "%HG_START_DP_BUILDLIB_BAT%\BuildLib3264.bat" goto BUILDLIB_HM3264
    echo File %HG_START_DP_BUILDLIB_BAT%\BuildLib3264.bat not found !!!
    echo.
    echo This file must be executed from SOURCE folder !!!
