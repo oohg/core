@@ -54,14 +54,18 @@ jobs:
         env:
           HG_ROOT: ${{ github.workspace }}
           HG_HRB: ${{ github.workspace }}\harbour
-          HG_CCOMP: C:\msys64\ucrt64
+          HG_CCOMP: ${{ runner.temp }}\setup-msys2\ucrt64
           LIB_GUI: lib\hb\mingw64
           LIB_HRB: lib\win\mingw64
           BIN_HRB: bin\win\mingw64
         run: |
-          & "$env:HG_CCOMP\bin\gcc.exe" --version
+          $gcc = Join-Path $env:HG_CCOMP 'bin\gcc.exe'
+          if (-not (Test-Path $gcc -PathType Leaf)) {
+            throw "UCRT64 GCC is unavailable at $gcc"
+          }
+          & $gcc --version
           if ($LASTEXITCODE -ne 0) {
-            throw "UCRT64 GCC is unavailable at $env:HG_CCOMP\bin\gcc.exe"
+            throw "UCRT64 GCC failed with exit code $LASTEXITCODE"
           }
 
           & cmd.exe /c 'call BuildLib_hbmk2.bat -rebuild -comp=mingw64'
