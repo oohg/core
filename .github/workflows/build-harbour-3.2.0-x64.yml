@@ -28,7 +28,6 @@ jobs:
         uses: msys2/setup-msys2@v2
         with:
           msystem: CLANG64
-          location: C:/
           update: true
           install: >-
             mingw-w64-clang-x86_64-clang
