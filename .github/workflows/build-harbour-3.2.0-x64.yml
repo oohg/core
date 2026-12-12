@@ -59,7 +59,12 @@ jobs:
           LIB_HRB: lib\win\mingw64
           BIN_HRB: bin\win\mingw64
         run: |
-          & cmd.exe /c 'call BuildLib_hbmk2.bat -rebuild'
+          & "$env:HG_CCOMP\bin\gcc.exe" --version
+          if ($LASTEXITCODE -ne 0) {
+            throw "UCRT64 GCC is unavailable at $env:HG_CCOMP\bin\gcc.exe"
+          }
+
+          & cmd.exe /c 'call BuildLib_hbmk2.bat -rebuild -comp=mingw64'
           if ($LASTEXITCODE -ne 0) {
             throw "OOHG library build failed with exit code $LASTEXITCODE"
           }
