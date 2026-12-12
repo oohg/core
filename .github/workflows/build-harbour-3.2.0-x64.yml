@@ -25,6 +25,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up MINGW64 UCRT
+        id: msys2
         uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -54,7 +55,7 @@ jobs:
         env:
           HG_ROOT: ${{ github.workspace }}
           HG_HRB: ${{ github.workspace }}\harbour
-          HG_CCOMP: ${{ runner.temp }}\setup-msys2\ucrt64
+          HG_CCOMP: ${{ steps.msys2.outputs.msys2-location }}\ucrt64
           LIB_GUI: lib\hb\mingw64
           LIB_HRB: lib\win\mingw64
           BIN_HRB: bin\win\mingw64
