@@ -1,0 +1,80 @@
+name: Build Harbour 3.2.0 libraries (x64)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out OOHG
+        uses: actions/checkout@v4
+
+      - name: Check out Harbour 3.2.0
+        uses: actions/checkout@v4
+        with:
+          repository: harbour/core
+          ref: v3.2.0
+          path: harbour
+          persist-credentials: false
+
+      - name: Set up MinGW64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          location: C:/
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-make
+            mingw-w64-x86_64-bzip2
+            mingw-w64-x86_64-curl
+            mingw-w64-x86_64-openssl
+            openssl-devel
+
+      - name: Build Harbour 3.2.0 for x86_64
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          export HB_WITH_OPENSSL=/usr/include
+          export mingwxx=mingw64
+          cd "$(cygpath -u "$GITHUB_WORKSPACE")/harbour"
+          mingw32-make.exe -j2 HB_CPU=x86_64 HB_BUILD_CONTRIBS=no HB_COMPILER=mingw64
+          mingw32-make.exe -j2 -C contrib HB_CPU=x86_64 HB_COMPILER=mingw64
+          test -f bin/win/mingw64/hbmk2.exe
+
+      - name: Build OOHG libraries
+        shell: pwsh
+        working-directory: source
+        env:
+          HG_ROOT: ${{ github.workspace }}
+          HG_HRB: ${{ github.workspace }}\harbour
+          HG_CCOMP: C:\msys64\mingw64
+          LIB_GUI: lib\hb\mingw64
+          LIB_HRB: lib\win\mingw64
+          BIN_HRB: bin\win\mingw64
+        run: |
+          & cmd.exe /c 'call BuildLib_hbmk2.bat -rebuild'
+          if ($LASTEXITCODE -ne 0) {
+            throw "OOHG library build failed with exit code $LASTEXITCODE"
+          }
+
+          $libraries = Get-ChildItem "$env:HG_ROOT\$env:LIB_GUI" -Filter *.a -File
+          if ($libraries.Count -lt 4) {
+            throw "Expected at least four OOHG static libraries, found $($libraries.Count)"
+          }
+
+      - name: Upload libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: oohg-harbour-3.2.0-mingw64
+          path: |
+            lib/hb/mingw64/*.a
+            include/*_dyns.hbx
+          if-no-files-found: error
