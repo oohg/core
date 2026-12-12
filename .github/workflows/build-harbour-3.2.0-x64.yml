@@ -78,3 +78,24 @@ jobs:
             lib/hb/clang64/*.a
             include/*_dyns.hbx
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: oohg-harbour-3.2.0-clang64
+          path: release-assets
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-assets/lib/hb/clang64/*.a
+            release-assets/include/*_dyns.hbx
+          fail_on_unmatched_files: true
