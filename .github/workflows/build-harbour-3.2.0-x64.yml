@@ -25,10 +25,11 @@ jobs:
           persist-credentials: false
 
       - name: Set up Clang64
+        id: msys2
         uses: msys2/setup-msys2@v2
         with:
           msystem: CLANG64
-          location: C:/
+          release: false
           update: true
           install: >-
             mingw-w64-clang-x86_64-clang
@@ -55,7 +56,7 @@ jobs:
         env:
           HG_ROOT: ${{ github.workspace }}
           HG_HRB: ${{ github.workspace }}\harbour
-          HG_CCOMP: C:\msys64\clang64
+          HG_CCOMP: ${{ steps.msys2.outputs.msys2-location }}\clang64
           LIB_GUI: lib\hb\clang64
           LIB_HRB: lib\win\clang64
           BIN_HRB: bin\win\clang64
