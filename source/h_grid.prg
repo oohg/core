@@ -3348,7 +3348,6 @@ METHOD VScrollUpdate CLASS TGrid
    SetScrollRange( ::hWnd, SB_VERT, 0, ::ItemCount - 1, .T. )
    // This fires WM_NCCALCSIZE
    SetScrollPage( ::hWnd, SB_VERT, ::CountPerPage )
-   SetScrollPos( ::hWnd, SB_VERT, ::Value )
    nH := ::nLastPosH
    nV := ::nLastPosV
    ::nLastPosH := GetScrollPos( ::hWnd, SB_HORZ )
