@@ -45,6 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           export HB_WITH_OPENSSL=/usr/include
+          export HB_WITH_CURL=/ucrt64/include
           export mingwxx=mingw64
           cd "$(cygpath -u "$GITHUB_WORKSPACE")/harbour"
           mingw32-make.exe -j2 HB_CPU=x86_64 HB_BUILD_CONTRIBS=no HB_COMPILER=mingw64
