@@ -1,6 +1,7 @@
 @echo off
 rem
 rem $Id: CompileRes_mingw.bat $
+rem * Copyright 2015-2026, Fernando Yurisich
 rem
 
 :COMPILERES_MINGW

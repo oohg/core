@@ -5,7 +5,7 @@
  * OOHG source code:
  * PDF class
  *
- * Copyright 2007-2022 Ciro Vargas C. <cvc@oohg.org> and contributors of
+ * Copyright 2007-2026 Ciro Vargas C. <cvc@oohg.org> and contributors of
  * the Object Oriented (x)Harbour GUI (aka OOHG) Project, https://oohg.github.io/
  *
  * Portions of this project are based upon:

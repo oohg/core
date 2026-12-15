@@ -1,6 +1,7 @@
 @echo off
 rem
 rem $Id: oide.bat $
+rem * Copyright 2017-2026, Fernando Yurisich
 rem
 
 :OIDE
