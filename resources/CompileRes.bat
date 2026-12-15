@@ -1,7 +1,7 @@
 @echo off
 rem
 rem $Id: CompileRes.bat $
-rem * Copyright 2006-2026, declan2005
+rem Copyright 2006-2026, declan2005
 rem
 
 :COMPILERES

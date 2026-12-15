@@ -1,7 +1,7 @@
 @echo off
 rem
 rem $Id: BuildApp_hbmk2.bat $
-rem * Copyright 2015-2026, Fernando Yurisich
+rem Copyright 2015-2026, Fernando Yurisich
 rem
 
 :BUILDAPP_HBMK2

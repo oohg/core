@@ -1,5 +1,5 @@
 @echo off
-rem * Copyright 2015-2026, Fernando Yurisich
+rem Copyright 2015-2026, Fernando Yurisich
 
 :COMPILERES_BCC
 

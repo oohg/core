@@ -1,7 +1,7 @@
 @echo off
 rem
 rem $Id: BuildApp.bat $
-rem * Copyright 2013-2026, migsoft
+rem Copyright 2013-2026, migsoft
 rem
 
 :BUILDAPP
