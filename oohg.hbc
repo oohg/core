@@ -25,3 +25,4 @@ libs=oohg hbprinter miniprint bostaurus
 # hbhpdf must precede hbwin
 hbcs=hbct hbhpdf hbmemio hbmisc hbmzip hbodbc hbtip hbzebra hbziparc rddsql sddodbc hbwin
 {!hb30}hbcs=hbcurl
+{HB_STATIC_CURL}libs=ssl crypto

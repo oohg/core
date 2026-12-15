@@ -37,6 +37,27 @@ See
 * https://github.com/oohg/doc/blob/main/english/Install_and_Update.md
 * https://github.com/oohg/doc/blob/main/english/How_to_Configure_and_Use.md
 
+### Static libcurl with Harbour
+
+For Harbour builds that include the `hbcurl` contrib, build its static wrapper
+(`hbcurls`) from Harbour's `contrib/hbcurl` directory and provide static libcurl
+and OpenSSL libraries. Then pass `-DHB_STATIC_CURL` to `BuildApp` (or `hbmk2`)
+when linking an application:
+
+```bat
+cd %HG_HRB%\contrib\hbcurl
+hbmk2 hbcurls.hbp
+```
+
+From the application's directory, build with:
+
+```bat
+BuildApp HM3264 myapp -DHB_STATIC_CURL
+```
+
+OOHG adds the OpenSSL libraries required by Harbour's static-curl configuration.
+Without `-DHB_STATIC_CURL`, the existing curl linking behavior is unchanged.
+
 ## Asking for help
 
 Please join the users group at

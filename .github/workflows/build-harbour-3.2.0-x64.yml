@@ -36,6 +36,7 @@ jobs:
             mingw-w64-ucrt-x86_64-make
             mingw-w64-ucrt-x86_64-bzip2
             mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-libssh2
             mingw-w64-ucrt-x86_64-openssl
             mingw-w64-ucrt-x86_64-pkgconf
 
@@ -48,6 +49,14 @@ jobs:
           cd "$(cygpath -u "$GITHUB_WORKSPACE")/harbour"
           mingw32-make.exe -j2 HB_CPU=x86_64 HB_BUILD_CONTRIBS=no HB_COMPILER=mingw64
           mingw32-make.exe -j2 -C contrib HB_CPU=x86_64 HB_COMPILER=mingw64
+          cd contrib/hbcurl
+          ../../bin/win/mingw64/hbmk2.exe hbcurls.hbp
+          test -f ../../lib/win/mingw64/libhbcurls.a
+          test -f /ucrt64/lib/libcurl.a
+          test -f /ucrt64/lib/libssh2.a
+          test -f /ucrt64/lib/libssl.a
+          test -f /ucrt64/lib/libcrypto.a
+          cd ../..
           test -f bin/win/mingw64/hbmk2.exe
 
       - name: Build OOHG libraries
@@ -69,6 +78,17 @@ jobs:
           $libraries = Get-ChildItem "$env:HG_ROOT\$env:LIB_GUI" -Filter *.a -File
           if ($libraries.Count -lt 4) {
             throw "Expected at least four OOHG static libraries, found $($libraries.Count)"
+          }
+
+          @'
+          PROCEDURE Main()
+             ? curl_version()
+          RETURN
+          '@ | Set-Content "$env:RUNNER_TEMP\static-curl-smoke.prg" -Encoding ascii
+          $env:PATH = "$env:HG_CCOMP\bin;$env:HG_HRB\$env:BIN_HRB;$env:PATH"
+          & "$env:HG_HRB\bin\win\mingw64\hbmk2.exe" "$env:RUNNER_TEMP\static-curl-smoke.prg" "$env:HG_ROOT\oohg.hbc" -DHB_STATIC_CURL -run-
+          if ($LASTEXITCODE -ne 0) {
+            throw "Static libcurl link failed with exit code $LASTEXITCODE"
           }
 
       - name: Upload libraries
