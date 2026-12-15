@@ -239,8 +239,8 @@ rem
    set HG_C_LIBS=%HG_C_LIBS% -lrddntx -lhbsix -lhbhsx -lhblang -lhbmacro -lhbpp %HG_ADDLIBS%
    set HG_C_LIBS=%HG_C_LIBS% -lhbmemio -lhbmisc -lhbmzip -lhbtip -lhbzebra
    set HG_C_LIBS=%HG_C_LIBS% -lrddsql -lhbziparc -lminizip
-   rem hbhpdf must precede hbwin, png and xhb
-   set HG_C_LIBS=%HG_C_LIBS% -lhbhpdf -llibhpdf -lhbwin -lpng -lxhb
+   rem hbhpdf must precede hbwin and png
+   set HG_C_LIBS=%HG_C_LIBS% -lhbhpdf -llibhpdf -lhbwin -lpng
 
 :OTHER_LIBS
 

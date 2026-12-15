@@ -22,6 +22,6 @@ mt=yes
 libs=oohg hbprinter miniprint bostaurus
 
 # harbour's contrib libs
-# hbhpdf must precede hbwin and xhb
-hbcs=hbct hbhpdf hbmemio hbmisc hbmzip hbodbc hbtip hbzebra hbziparc rddsql sddodbc hbwin xhb
+# hbhpdf must precede hbwin
+hbcs=hbct hbhpdf hbmemio hbmisc hbmzip hbodbc hbtip hbzebra hbziparc rddsql sddodbc hbwin
 {!hb30}hbcs=hbcurl
