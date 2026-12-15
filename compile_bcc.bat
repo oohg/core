@@ -1,6 +1,7 @@
 @echo off
 rem
 rem $Id: compile_bcc.bat $
+rem * Copyright 2007-2026, guerra000
 rem
 
 :COMPILE_BCC
