@@ -1,6 +1,7 @@
 @echo off
 rem
 rem $Id: compile.bat $
+rem Copyright 2005-2026, Vicente Guerra
 rem
 
 :COMPILE

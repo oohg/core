@@ -5,7 +5,7 @@
  * OOHG source code:
  * Edit definitions
  *
- * Copyright 2005-2022 Vicente Guerra <vicente@guerra.com.mx> and contributors of
+ * Copyright 2005-2026 Vicente Guerra <vicente@guerra.com.mx> and contributors of
  * the Object Oriented (x)Harbour GUI (aka OOHG) Project, https://oohg.github.io/
  *
  * Portions of this project are based upon:

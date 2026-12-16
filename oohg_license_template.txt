@@ -12,7 +12,7 @@
  *    <"project name and/or file">
  *       Copyright <year> <person or project> <mail or internet site>
  *    "Harbour MiniGUI Extended Edition Library"
- *       Copyright 2005-2022 MiniGUI Team, http://hmgextended.com
+ *       Copyright 2005-2026 MiniGUI Team, http://hmgextended.com
  *    "Harbour GUI framework for Win32"
  *       Copyright 2001 Alexander S.Kresin <alex@kresin.ru>
  *       Copyright 2001 Antonio Linares <alinares@fivetech.com>

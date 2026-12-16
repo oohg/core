@@ -1,6 +1,7 @@
 @echo off
 rem
 rem $Id makelib.bat $
+rem Copyright 2005-2026, Vicente Guerra
 rem
 
 :MAKELIB

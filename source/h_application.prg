@@ -5,7 +5,7 @@
  * OOHG source code:
  * Application object
  *
- * Copyright 2014-2022 Fernando Yurisich <fyurisich@oohg.org> and contributors of
+ * Copyright 2014-2026 Fernando Yurisich <fyurisich@oohg.org> and contributors of
  * the Object Oriented (x)Harbour GUI (aka OOHG) Project, https://oohg.github.io/
  *
  * Portions of this project are based upon:

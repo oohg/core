@@ -1,6 +1,7 @@
 @echo off
 rem
 rem $Id: makelib_mingw.bat $
+rem Copyright 2007-2026, Vicente Guerra
 rem
 
 :MAKELIB_MINGW

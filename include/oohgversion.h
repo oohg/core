@@ -5,7 +5,7 @@
  * OOHG source code:
  * Defines related to OOHG's version information.
  *
- * Copyright 2020-2022 Fernando Yurisich <fyurisich@oohg.org> and contributors of
+ * Copyright 2020-2026 Fernando Yurisich <fyurisich@oohg.org> and contributors of
  * the Object Oriented (x)Harbour GUI (aka OOHG) Project, https://oohg.github.io/
  *
  * Portions of this project are based upon:

@@ -1,6 +1,7 @@
 @echo off
 rem
 rem $Id: BuildLib_hbmk2.bat $
+rem Copyright 2015-2026, Fernando Yurisich
 rem
 
 :BUILDLIB_HBMK2

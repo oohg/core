@@ -5,7 +5,7 @@
  * OOHG source code:
  * GDI+ related functions
  *
- * Copyright 2013-2022 Fernando Yurisich <fyurisich@oohg.org> and contributors of
+ * Copyright 2013-2026 Fernando Yurisich <fyurisich@oohg.org> and contributors of
  * the Object Oriented (x)Harbour GUI (aka OOHG) Project, https://oohg.github.io/
  *
  * Portions of this project are based upon:
