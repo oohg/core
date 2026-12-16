@@ -1,6 +1,7 @@
 @echo off
 rem
 rem $Id: BuildApp.bat $
+rem Copyright 2013-2026, Miguel Angel Juarez A.
 rem
 
 :BUILDAPP
