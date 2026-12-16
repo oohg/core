@@ -80,6 +80,21 @@ typedef LONG_PTR ( CALLBACK * DYNACALL7 ) ( LONG_PTR d1, LONG_PTR d2, LONG_PTR d
 typedef LONG_PTR ( CALLBACK * DYNACALL8 ) ( LONG_PTR d1, LONG_PTR d2, LONG_PTR d3, LONG_PTR d4, LONG_PTR d5, LONG_PTR d6, LONG_PTR d7, LONG_PTR d8 );
 typedef LONG_PTR ( CALLBACK * DYNACALL9 ) ( LONG_PTR d1, LONG_PTR d2, LONG_PTR d3, LONG_PTR d4, LONG_PTR d5, LONG_PTR d6, LONG_PTR d7, LONG_PTR d8, LONG_PTR d9 );
 
+typedef union
+{
+   FARPROC proc;
+   DYNACALL0 call0;
+   DYNACALL1 call1;
+   DYNACALL2 call2;
+   DYNACALL3 call3;
+   DYNACALL4 call4;
+   DYNACALL5 call5;
+   DYNACALL6 call6;
+   DYNACALL7 call7;
+   DYNACALL8 call8;
+   DYNACALL9 call9;
+} DYNACALL;
+
 static HINSTANCE _OOHG_DllStore[ 256 ];
 
 void _OOHG_UnloadDll( void )
@@ -126,7 +141,7 @@ HB_FUNC( OOHG_CALLDLL32 )
 {
    register int i;
    HINSTANCE hInst;
-   DYNACALL1 lpAddr;
+   DYNACALL lpAddr;
    LONG_PTR result = -2000;
    char buff[ 256 ];
    const char *FuncName = hb_parc( 1 );
@@ -153,18 +168,18 @@ HB_FUNC( OOHG_CALLDLL32 )
       hb_retnl( 0 );
       return;
    }
-   lpAddr = (DYNACALL1) _OOHG_GetProcAddress( hInst, FuncName );
-   if( lpAddr == NULL )
+   lpAddr.proc = (FARPROC) _OOHG_GetProcAddress( hInst, FuncName );
+   if( lpAddr.proc == NULL )
    {
       sprintf( buff, "%s%s", FuncName, "A" );
-      lpAddr = (DYNACALL1) _OOHG_GetProcAddress( hInst, buff );
+      lpAddr.proc = (FARPROC) _OOHG_GetProcAddress( hInst, buff );
    }
-   if( lpAddr == NULL )
+   if( lpAddr.proc == NULL )
    {
       sprintf( buff, "%s%s", "_", FuncName );
-      lpAddr = (DYNACALL1) _OOHG_GetProcAddress( hInst, buff );
+      lpAddr.proc = (FARPROC) _OOHG_GetProcAddress( hInst, buff );
    }
-   if( lpAddr )
+   if( lpAddr.proc )
    {
       for( i = 0; i < nArgs; i++ )
       {
@@ -186,43 +201,43 @@ HB_FUNC( OOHG_CALLDLL32 )
       switch( nArgs )
       {
          case 0:
-            result = (LONG_PTR) ( (DYNACALL0) (FARPROC) lpAddr )();
+            result = lpAddr.call0();
             break;
 
          case 1:
-            result = (LONG_PTR) ( (DYNACALL1) (FARPROC) lpAddr )( dd[ 0 ] );
+            result = lpAddr.call1( dd[ 0 ] );
             break;
 
          case 2:
-            result = (LONG_PTR) ( (DYNACALL2) (FARPROC) lpAddr )( dd[ 0 ], dd[ 1 ] );
+            result = lpAddr.call2( dd[ 0 ], dd[ 1 ] );
             break;
 
          case 3:
-            result = (LONG_PTR) ( (DYNACALL3) (FARPROC) lpAddr )( dd[ 0 ], dd[ 1 ], dd[ 2 ] );
+            result = lpAddr.call3( dd[ 0 ], dd[ 1 ], dd[ 2 ] );
             break;
 
          case 4:
-            result = (LONG_PTR) ( (DYNACALL4) (FARPROC) lpAddr )( dd[ 0 ], dd[ 1 ], dd[ 2 ], dd[ 3 ] );
+            result = lpAddr.call4( dd[ 0 ], dd[ 1 ], dd[ 2 ], dd[ 3 ] );
             break;
 
          case 5:
-            result = (LONG_PTR) ( (DYNACALL5) (FARPROC) lpAddr )( dd[ 0 ], dd[ 1 ], dd[ 2 ], dd[ 3 ], dd[ 4 ] );
+            result = lpAddr.call5( dd[ 0 ], dd[ 1 ], dd[ 2 ], dd[ 3 ], dd[ 4 ] );
             break;
 
          case 6:
-            result = (LONG_PTR) ( (DYNACALL6) (FARPROC) lpAddr )( dd[ 0 ], dd[ 1 ], dd[ 2 ], dd[ 3 ], dd[ 4 ], dd[ 5 ] );
+            result = lpAddr.call6( dd[ 0 ], dd[ 1 ], dd[ 2 ], dd[ 3 ], dd[ 4 ], dd[ 5 ] );
             break;
 
          case 7:
-            result = (LONG_PTR) ( (DYNACALL7) (FARPROC) lpAddr )( dd[ 0 ], dd[ 1 ], dd[ 2 ], dd[ 3 ], dd[ 4 ], dd[ 5 ], dd[ 6 ] );
+            result = lpAddr.call7( dd[ 0 ], dd[ 1 ], dd[ 2 ], dd[ 3 ], dd[ 4 ], dd[ 5 ], dd[ 6 ] );
             break;
 
          case 8:
-            result = (LONG_PTR) ( (DYNACALL8) (FARPROC) lpAddr )( dd[ 0 ], dd[ 1 ], dd[ 2 ], dd[ 3 ], dd[ 4 ], dd[ 5 ], dd[ 6 ], dd[ 7 ] );
+            result = lpAddr.call8( dd[ 0 ], dd[ 1 ], dd[ 2 ], dd[ 3 ], dd[ 4 ], dd[ 5 ], dd[ 6 ], dd[ 7 ] );
             break;
 
          default:
-            result = (LONG_PTR) ( (DYNACALL9) (FARPROC) lpAddr )( dd[ 0 ], dd[ 1 ], dd[ 2 ], dd[ 3 ], dd[ 4 ], dd[ 5 ], dd[ 6 ], dd[ 7 ], dd[ 8 ] );
+            result = lpAddr.call9( dd[ 0 ], dd[ 1 ], dd[ 2 ], dd[ 3 ], dd[ 4 ], dd[ 5 ], dd[ 6 ], dd[ 7 ], dd[ 8 ] );
             break;
 
       }
