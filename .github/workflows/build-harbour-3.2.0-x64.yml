@@ -44,7 +44,7 @@ jobs:
         shell: msys2 {0}
         run: |
           set -euo pipefail
-          export HB_WITH_OPENSSL=/usr/include
+          export HB_WITH_OPENSSL=/ucrt64/include
           export HB_WITH_CURL=/ucrt64/include
           export mingwxx=mingw64
           cd "$(cygpath -u "$GITHUB_WORKSPACE")/harbour"
