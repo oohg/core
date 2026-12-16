@@ -8972,7 +8972,7 @@ HB_FUNC( ADDLISTVIEWITEMS )
    HWND h;
    int c;
    int nItem;
-   char empty[1] = "\0";
+   char empty[] = "";
 
    hArray = hb_param( 2, HB_IT_ARRAY );
    if( ! hArray || hb_arrayLen( hArray ) == 0 )
@@ -9007,7 +9007,7 @@ HB_FUNC( INSERTLISTVIEWITEM )
    HWND h;
    int c;
    int nItem;
-   char empty[1] = "\0";
+   char empty[] = "";
 
    hArray = hb_param( 2, HB_IT_ARRAY );
    if( ! hArray || hb_arrayLen( hArray ) == 0 )
@@ -9095,7 +9095,7 @@ HB_FUNC( FILLGRIDFROMARRAY )
    PHB_ITEM pScreen = hb_param( 2, HB_IT_ARRAY );
    ULONG iLen = hb_arrayLen( pScreen );
    LV_ITEM LI;
-   char empty[1] = "\0";
+   char empty[] = "";
 
    while( iCount > iLen )
    {
