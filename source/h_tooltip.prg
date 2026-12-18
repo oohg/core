@@ -490,12 +490,12 @@ static WNDPROC _OOHG_TToolTip_lpfnOldWndProc( LONG_PTR lp )
 {
    static LONG_PTR lpfnOldWndProc = 0;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( ! lpfnOldWndProc )
    {
       lpfnOldWndProc = lp;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return (WNDPROC) lpfnOldWndProc;
 }
@@ -535,11 +535,11 @@ HB_FUNC( INITTOOLTIP )          /* FUNCTION InitToolTip( hWnd, lBalloon, lClose,
                                  0, 0, 0, 0,
                                  HWNDparam( 1 ), NULL, GetModuleHandle( NULL ), NULL );
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
 
    _OOHG_TToolTip_lpfnOldWndProc( SetWindowLongPtr( hwndToolTip, GWLP_WNDPROC, (LONG_PTR) SubClassFunc ) );
 
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    if( ( _OOHG_TooltipBackcolor != -1 ) || ( _OOHG_TooltipForecolor != -1 ) )
    {
@@ -568,7 +568,7 @@ HB_FUNC( _SETTOOLTIPACTIVATE )          /* FUNCTION _SetToolTipActivate( lOnOf )
 {
    BOOL bOldActivate;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
 
    bOldActivate = _OOHG_ToolTipActivate;
    if( HB_ISLOG( 1 ) )
@@ -576,7 +576,7 @@ HB_FUNC( _SETTOOLTIPACTIVATE )          /* FUNCTION _SetToolTipActivate( lOnOf )
       _OOHG_ToolTipActivate = hb_parl( 1 );
    }
 
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    hb_retl( bOldActivate );
 }
@@ -596,7 +596,7 @@ HB_FUNC( SETTOOLTIP )          /* FUNCTION SetToolTip( hwndTool, cToolTip, hWndT
    ti.hwnd = GetParent( hwndTool );
    ti.uId = (UINT_PTR) hwndTool;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
 
    if( SendMessage( hWndToolTip, TTM_GETTOOLINFO, (WPARAM) 0, (LPARAM) &ti ) )
    {
@@ -621,7 +621,7 @@ HB_FUNC( SETTOOLTIP )          /* FUNCTION SetToolTip( hwndTool, cToolTip, hWndT
 
    SendMessage( hWndToolTip, TTM_ACTIVATE, (WPARAM) _OOHG_ToolTipActivate, 0 );
 
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
 #ifdef UNICODE
    hb_xfree( (TCHAR *) lpText );
@@ -661,17 +661,17 @@ HB_FUNC( GETTOOLTIP )          /* FUNCTION GetToolTip( hWnd, hWndToolTip ) -> cT
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 HB_FUNC( _SETTOOLTIPBACKCOLOR )          /* FUNCTION _SetToolTipBackColor( uColor ) -> uColor */
 {
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    _OOHG_DetermineColorReturn( hb_param( 1, HB_IT_ANY ), &_OOHG_TooltipBackcolor, ( hb_pcount() >= 1 ) );
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 HB_FUNC( _SETTOOLTIPFORECOLOR )          /* FUNCTION _SetToolTipForeColor( uColor ) -> uColor */
 {
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    _OOHG_DetermineColorReturn( hb_param( 1, HB_IT_ANY ), &_OOHG_TooltipForecolor, ( hb_pcount() >= 1 ) );
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
@@ -688,7 +688,7 @@ HB_FUNC( _SETTOOLTIPGETDISPINFO )          /* FUNCTION _SetToolTipGetDispInfo( l
    NMTTDISPINFO *notify;
    int iLen;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
 
    iLen = hb_parclen( 2 );
    if( iLen > 10000 )
@@ -706,7 +706,7 @@ HB_FUNC( _SETTOOLTIPGETDISPINFO )          /* FUNCTION _SetToolTipGetDispInfo( l
    notify->szText[ 0 ] = 0;
    notify->hinst = NULL;
 
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
@@ -855,7 +855,7 @@ HB_FUNC( _SETTOOLTIPMAXWIDTH )          /* FUNCTION _SetToolTipMaxWidth( nWidth 
 {
    int nOldMaxWidth;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
 
    nOldMaxWidth = _OOHG_ToolTipMaxWidth;
    if( HB_ISNUM( 1 ) )
@@ -863,7 +863,7 @@ HB_FUNC( _SETTOOLTIPMAXWIDTH )          /* FUNCTION _SetToolTipMaxWidth( nWidth 
       _OOHG_ToolTipMaxWidth = hb_parni( 1 );
    }
 
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    hb_retni( nOldMaxWidth );
 }
@@ -1001,7 +1001,7 @@ HB_FUNC( INITTOOLTIPEX )          /* FUNCTION InitToolTipEx( hWnd, aRect, cToolT
    ti.hinst    = GetModuleHandle( NULL );
    ti.lpszText = lpszText;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
 
    // Associate the tooltip with the "tool" window.
    SendMessage( hwndToolTip, TTM_ADDTOOL, 0, (LPARAM) (LPTOOLINFO) &ti );
@@ -1020,7 +1020,7 @@ HB_FUNC( INITTOOLTIPEX )          /* FUNCTION InitToolTipEx( hWnd, aRect, cToolT
 
    _OOHG_TToolTip_lpfnOldWndProc( SetWindowLongPtr( hwndToolTip, GWLP_WNDPROC, (LONG_PTR) SubClassFunc ) );
 
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    HWNDret( hwndToolTip );
 }

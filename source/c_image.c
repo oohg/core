@@ -83,13 +83,13 @@ HB_FUNC( _OOHG_STRETCHBLTMODE )          /* FUNCTION _OOHG_StretchBltMode( lNewV
 {
    int OldStretchBltMode;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    OldStretchBltMode = _OOHG_StretchBltMode;
    if( HB_ISNUM( 1 ) )
    {
       _OOHG_StretchBltMode = hb_parni( 1 );
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    hb_retni( OldStretchBltMode );
 }
