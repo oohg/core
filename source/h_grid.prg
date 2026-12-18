@@ -270,6 +270,7 @@ CLASS TGrid FROM TControl
    METHOD MarkColValid
    METHOD MarkRow                 SETGET
    METHOD MarkRowActive
+   METHOD MarkRowRedraw
    METHOD MultiLineHeaders        SETGET
    METHOD MultiLineHeadersOn      BLOCK { | Self | HB_IsNumeric( ::uMultiLineHeaders ) .OR. ::uMultiLineHeaders }
    METHOD NextColInOrder
@@ -1062,7 +1063,7 @@ METHOD MarkColMove( nDir ) CLASS TGrid
    If nCol # 0 .AND. nCol # ::nMarkCol
       ::nMarkCol := nCol
       ::MarkColShow()
-      RedrawWindow( ::hWnd )
+      ::MarkRowRedraw()
    EndIf
 
    Return Self
@@ -1094,6 +1095,27 @@ METHOD MarkColShow() CLASS TGrid
          // Move left side into client area
          ListView_Scroll( ::hWnd, r[ 2 ], 0 )
       EndIf
+   EndIf
+
+   Return Self
+
+/*
+ * With MARKROW, repaints only the selected row after the marked cell changes.
+ * The old and the new marked cells are both in that row, so there's no need to
+ * repaint the whole grid: in a VIRTUAL grid that fired ON QUERYDATA for every
+ * visible cell (80 ms in Windows and 400 ms under Wine with 30 visible rows of
+ * 19 columns) and the marked cell was painted after the rest of the row.
+ * UpdateWindow paints the row at once.
+ */
+METHOD MarkRowRedraw() CLASS TGrid
+
+   Local nRow := ::FirstSelectedItem
+
+   If nRow > 0
+      ListView_RedrawItems( ::hWnd, nRow, nRow )
+      UpdateWindow( ::hWnd )
+   Else
+      RedrawWindow( ::hWnd )
    EndIf
 
    Return Self
@@ -3808,7 +3830,7 @@ METHOD Events_Notify( wParam, lParam ) CLASS TGrid
       // With MARKROW the click also selects the marked cell
       If ::MarkRowActive() .AND. ::MarkColValid( aCellData[ 2 ] ) .AND. aCellData[ 2 ] # ::nMarkCol
          ::nMarkCol := aCellData[ 2 ]
-         RedrawWindow( ::hWnd )
+         ::MarkRowRedraw()
       EndIf
 
       If ::lCheckBoxes
@@ -3874,7 +3896,7 @@ METHOD Events_Notify( wParam, lParam ) CLASS TGrid
       // With MARKROW the click also selects the marked cell
       If ::MarkRowActive() .AND. ::MarkColValid( aCellData[ 2 ] ) .AND. aCellData[ 2 ] # ::nMarkCol
          ::nMarkCol := aCellData[ 2 ]
-         RedrawWindow( ::hWnd )
+         ::MarkRowRedraw()
       EndIf
 
       If ::lCheckBoxes
@@ -10364,8 +10386,6 @@ int TGrid_Notify_CustomDraw( PHB_ITEM pSelf, LPARAM lParam, BOOL bByCell, int iR
    LPRECT lprcBack = &rcBack;
    HBRUSH hBrush;
    LV_ITEM LI;
-   char buffer[ 1024 ];
-   memset( &buffer, 0, sizeof( buffer ) );
 
    lplvcd = ( LPNMLVCUSTOMDRAW ) lParam;
 
@@ -10379,17 +10399,20 @@ int TGrid_Notify_CustomDraw( PHB_ITEM pSelf, LPARAM lParam, BOOL bByCell, int iR
    }
    else if( lplvcd->nmcd.dwDrawStage == ( CDDS_SUBITEM | CDDS_ITEMPREPAINT ) )
    {
-      /* Get subitem's image, text and state */
+      /* Get subitem's image and state */
       memset( &LI, 0, sizeof( LI ) );
-      LI.mask = LVIF_TEXT | LVIF_IMAGE | LVIF_STATE;
       LI.state = 0;
-      LI.stateMask = LVIS_SELECTED | LVIS_FOCUSED;
       LI.iImage = -1;
-      LI.iItem = lplvcd->nmcd.dwItemSpec;
-      LI.iSubItem = lplvcd->iSubItem;
-      LI.cchTextMax = 1022;
-      LI.pszText = buffer;
-      ListView_GetItem( lplvcd->nmcd.hdr.hwndFrom, &LI );
+      /* The image is only asked when the grid has an image list, and the text is not asked
+         because it was never used. In a VIRTUAL grid each ListView_GetItem fires one more
+         LVN_GETDISPINFO (ON QUERYDATA), so every cell asked for its data twice on each paint. */
+      if( oSelf->ImageList )
+      {
+         LI.mask = LVIF_IMAGE;
+         LI.iItem = lplvcd->nmcd.dwItemSpec;
+         LI.iSubItem = lplvcd->iSubItem;
+         ListView_GetItem( lplvcd->nmcd.hdr.hwndFrom, &LI );
+      }
       /* The state (selected/focused) belongs to the row, so it's asked to the row.
          Windows also returns it for subitems, but Wine returns 0 when iSubItem > 0
          and then only the cell of the first column was painted as selected. */
@@ -10521,13 +10544,16 @@ int TGrid_Notify_CustomDraw( PHB_ITEM pSelf, LPARAM lParam, BOOL bByCell, int iR
    {
       /* Get subitem's image and state */
       memset( &LI, 0, sizeof( LI ) );
-      LI.mask = LVIF_IMAGE | LVIF_STATE;
       LI.iImage = -1;
       LI.state = 0;
-      LI.stateMask = LVIS_SELECTED;
-      LI.iItem = lplvcd->nmcd.dwItemSpec;
-      LI.iSubItem = lplvcd->iSubItem;
-      ListView_GetItem( lplvcd->nmcd.hdr.hwndFrom, &LI );
+      /* Like at CDDS_ITEMPREPAINT, the image only with image list */
+      if( oSelf->ImageList )
+      {
+         LI.mask = LVIF_IMAGE;
+         LI.iItem = lplvcd->nmcd.dwItemSpec;
+         LI.iSubItem = lplvcd->iSubItem;
+         ListView_GetItem( lplvcd->nmcd.hdr.hwndFrom, &LI );
+      }
       /* Like at CDDS_ITEMPREPAINT, the state is asked to the row (Wine) */
       LI.state = ListView_GetItemState( lplvcd->nmcd.hdr.hwndFrom, lplvcd->nmcd.dwItemSpec, LVIS_SELECTED );
 
