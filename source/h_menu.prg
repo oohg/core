@@ -429,6 +429,10 @@ METHOD Define( uControl, uParent, cName, cMsg, cFontId, nTimeout, lOwnerDraw ) C
       uControl := uControl:Name
    ENDIF
    ::SetForm( cName, uParent )
+   // The popup menu belongs to the control (::Container is set below), not to the active frame.
+   // Without this, inside a TAB PAGE it was also added to the page's controls, it never left that
+   // list when it was released and TWindow:ReleaseAttached looped forever when the form was closed.
+   ::Container := NIL
    ::Register( CreatePopupMenu() )
    ::oMenuParams := TMenuParams()
    ::OwnerDraw   := lOwnerDraw
