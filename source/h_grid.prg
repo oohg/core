@@ -5311,7 +5311,7 @@ METHOD DeleteAllItems() CLASS TGridByCell
 
 METHOD Value( uValue ) CLASS TGridByCell
 
-   Local r, nClientWidth, nScrollWidth, lRowChanged, lColChanged
+   Local r, nClientWidth, nScrollWidth, lRowChanged, lColChanged, nOldRow
 
    If HB_IsArray( uValue ) .AND. Len( uValue ) > 1 .AND. HB_IsNumeric( uValue[ 1 ] ) .AND. HB_IsNumeric( uValue[ 2 ] )
       If uValue[ 1 ] < 1 .OR. uValue[ 1 ] > ::ItemCount .OR. uValue[ 2 ] < 1 .OR. uValue[ 2 ] > Len( ::aHeaders )
@@ -5321,6 +5321,7 @@ METHOD Value( uValue ) CLASS TGridByCell
       Else
          lRowChanged := ( ::FirstSelectedItem # uValue[ 1 ] )
          lColChanged := ( ::nColPos # uValue[ 2 ] )
+         nOldRow := ::nRowPos
          ::nRowPos := uValue[ 1 ]
          ::nColPos := uValue[ 2 ]
 
@@ -5360,7 +5361,13 @@ METHOD Value( uValue ) CLASS TGridByCell
          If ! ListView_IsItemVisible( ::hWnd, ::nRowPos )
             ListView_EnsureVisible( ::hWnd, ::nRowPos )
          EndIf
-         ListView_RedrawItems( ::hWnd, ::nRowPos, ::ItemCount )
+         // Repaint only the rows of the old and the new current cell. It repainted from the
+         // current row to the last one: the whole visible grid when the cell was in the first
+         // rows, which made moving the cell (keyboard, mouse wheel) slow there.
+         If nOldRow > 0 .AND. nOldRow # ::nRowPos .AND. nOldRow <= ::ItemCount
+            ListView_RedrawItems( ::hWnd, nOldRow, nOldRow )
+         EndIf
+         ListView_RedrawItems( ::hWnd, ::nRowPos, ::nRowPos )
       EndIf
       ::DoChange()
    Else
