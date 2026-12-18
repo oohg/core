@@ -114,7 +114,7 @@ static BOOL _Ax_Init( void )
    LPAtlAxWinInit AtlAxWinInit;
    BOOL bSuccess;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
 
    if( ! hAtl )
    {
@@ -132,7 +132,7 @@ static BOOL _Ax_Init( void )
       }
    }
 
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return ( hAtl != NULL );
 }
@@ -140,7 +140,7 @@ static BOOL _Ax_Init( void )
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 void _Ax_DeInit( void )
 {
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
 
    if( hAtl )
    {
@@ -148,7 +148,7 @@ void _Ax_DeInit( void )
       hAtl = NULL;
    }
 
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/

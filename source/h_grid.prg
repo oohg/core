@@ -8491,12 +8491,12 @@ HB_FUNC_STATIC( TGRID_EVENTS )          /* METHOD Events( hWnd, nMsg, wParam, lP
       case WM_CHAR:
       case WM_LBUTTONDBLCLK:
       case WM_NCCALCSIZE:
-         WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+         _OOHG_GlobalMutexLock();
          if( ! s_Events2 )
          {
             s_Events2 = hb_dynsymSymbol( hb_dynsymFind( "_OOHG_TGRID_EVENTS2" ) );
          }
-         ReleaseMutex( _OOHG_GlobalMutex() );
+         _OOHG_GlobalMutexUnlock();
          hb_vmPushSymbol( s_Events2 );
          hb_vmPushNil();
          hb_vmPush( pSelf );
@@ -8511,12 +8511,12 @@ HB_FUNC_STATIC( TGRID_EVENTS )          /* METHOD Events( hWnd, nMsg, wParam, lP
       case WM_NOTIFY:
          if( ( (NMHDR FAR *) lParam )->hwndFrom == (HWND) SendMessage( hwnd, LVM_GETHEADER, 0, 0 ) )
          {
-            WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+            _OOHG_GlobalMutexLock();
             if( ! s_Notify2 )
             {
                s_Notify2 = hb_dynsymSymbol( hb_dynsymFind( "_OOHG_TGRID_NOTIFY2" ) );
             }
-            ReleaseMutex( _OOHG_GlobalMutex() );
+            _OOHG_GlobalMutexUnlock();
             hb_vmPushSymbol( s_Notify2 );
             hb_vmPushNil();
             hb_vmPush( pSelf );
@@ -8713,12 +8713,12 @@ static WNDPROC _OOHG_TGrid_lpfnOldWndProc( LONG_PTR lp )
 {
    static LONG_PTR lpfnOldWndProc = 0;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( ! lpfnOldWndProc )
    {
       lpfnOldWndProc = lp;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return (WNDPROC) lpfnOldWndProc;
 }

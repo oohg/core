@@ -3102,13 +3102,13 @@ HB_FUNC( _OOHG_SHOWCONTEXTMENUS )          /* FUNCTION _OOHG_ShowContextMenus( l
 {
    BOOL bRet;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( HB_ISLOG( 1 ) )
    {
       _OOHG_ShowContextMenus = hb_parl( 1 );
    }
    bRet = _OOHG_ShowContextMenus;
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    hb_retl( bRet );
 }
@@ -3119,13 +3119,13 @@ HB_FUNC( _OOHG_GLOBALRTL )          /* FUNCTION _OOHG_GlobalRTL( lOnOff ) -> lOn
    static BOOL _OOHG_GlobalRTL = FALSE;             /* TRUE forces RTL functionality on all forms and controls */
    BOOL bRet;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( HB_ISLOG( 1 ) )
    {
       _OOHG_GlobalRTL = hb_parl( 1 );
    }
    bRet = _OOHG_GlobalRTL;
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    hb_retl( bRet );
 }
@@ -3135,13 +3135,13 @@ HB_FUNC( _OOHG_NESTEDSAMEEVENT )          /* FUNCTION _OOHG_NestedSameEvent( lOn
 {
    BOOL bRet;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( ( hb_pcount() > 0 ) && ( HB_ISLOG( 1 ) ) )
    {
       _OOHG_NestedSameEvent = hb_parl( 1 );
    }
    bRet = _OOHG_NestedSameEvent;
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    hb_retl( bRet );
 }
