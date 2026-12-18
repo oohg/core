@@ -8473,6 +8473,8 @@ METHOD ControlValue( uValue ) CLASS TGridControlLComboBox
 
 #define s_Super s_TControl
 
+static LRESULT TGrid_KeyDown( HWND hwnd, WPARAM wParam, LPARAM lParam );
+
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 HB_FUNC_STATIC( TGRID_EVENTS )          /* METHOD Events( hWnd, nMsg, wParam, lParam ) CLASS TGrid */
 {
@@ -8541,6 +8543,11 @@ HB_FUNC_STATIC( TGRID_EVENTS )          /* METHOD Events( hWnd, nMsg, wParam, lP
       hb_vmPushNumInt( wParam );
       hb_vmPushNumInt( lParam );
       hb_vmSend( 4 );
+
+      if( message == WM_KEYDOWN && ! HB_ISNUM( -1 ) )
+      {
+         hb_retnint( TGrid_KeyDown( hwnd, wParam, lParam ) );
+      }
    }
 }
 
@@ -8727,6 +8734,49 @@ static WNDPROC _OOHG_TGrid_lpfnOldWndProc( LONG_PTR lp )
 static LRESULT APIENTRY SubClassFunc( HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam )
 {
    return _OOHG_WndProcCtrl( hwnd, msg, wParam, lParam, _OOHG_TGrid_lpfnOldWndProc( 0 ) );
+}
+
+/*--------------------------------------------------------------------------------------------------------------------------------*/
+/*
+ * TGrid, TGridMulti and TGridByCell answer non zero to LVN_KEYDOWN when they process the key
+ * themselves (for example, TGridByCell moves the current cell with the arrow keys). Windows'
+ * listview then skips its own processing of the key, but Wine's listview ignores the answer and
+ * processes the key too, so each arrow key moved the selection twice and it got out of step with
+ * the current cell. Now LVN_KEYDOWN is sent from here before the listview gets the key: when the
+ * answer is non zero the key is not passed to the listview, and when it is zero the listview gets
+ * the key and the LVN_KEYDOWN that it sends is not dispatched again (see TWindow's Events method).
+ */
+static HWND s_hKeyDownSent = NULL;
+
+BOOL _OOHG_TGrid_KeyDownSent( HWND hwnd )
+{
+   return ( hwnd != NULL && hwnd == s_hKeyDownSent );
+}
+
+static LRESULT TGrid_KeyDown( HWND hwnd, WPARAM wParam, LPARAM lParam )
+{
+   NMLVKEYDOWN nmkd;
+   HWND hOld;
+   LRESULT lRet;
+
+   memset( &nmkd, 0, sizeof( nmkd ) );
+   nmkd.hdr.hwndFrom = hwnd;
+   nmkd.hdr.idFrom   = (UINT_PTR) GetDlgCtrlID( hwnd );
+   nmkd.hdr.code     = LVN_KEYDOWN;
+   nmkd.wVKey        = (WORD) wParam;
+   nmkd.flags        = 0;
+
+   if( SendMessage( GetParent( hwnd ), WM_NOTIFY, (WPARAM) nmkd.hdr.idFrom, (LPARAM) &nmkd ) || ! IsWindow( hwnd ) )
+   {
+      return 0;
+   }
+
+   hOld = s_hKeyDownSent;
+   s_hKeyDownSent = hwnd;
+   lRet = CallWindowProc( _OOHG_TGrid_lpfnOldWndProc( 0 ), hwnd, WM_KEYDOWN, wParam, lParam );
+   s_hKeyDownSent = hOld;
+
+   return lRet;
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
