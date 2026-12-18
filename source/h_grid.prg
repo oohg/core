@@ -3345,9 +3345,11 @@ METHOD VScrollUpdate CLASS TGrid
 
    LOCAL nH, nV
 
-   SetScrollRange( ::hWnd, SB_VERT, 0, ::ItemCount - 1, .T. )
-   // This fires WM_NCCALCSIZE
-   SetScrollPage( ::hWnd, SB_VERT, ::CountPerPage )
+   /*
+    * The vertical scroll bar is not changed here: it belongs to the listview, which keeps it
+    * updated (position = first visible row, page = visible rows). Windows ignores these values
+    * when it paints the rows, but Wine's listview takes the rows to show from its scroll bar.
+    */
    nH := ::nLastPosH
    nV := ::nLastPosV
    ::nLastPosH := GetScrollPos( ::hWnd, SB_HORZ )
