@@ -645,6 +645,7 @@ void             _OOHG_DoEventMouseCoords( PHB_ITEM, int, const char *, LPARAM )
 void             _OOHG_Send( PHB_ITEM, int );
 int              _OOHG_SearchControlHandleInArray( HWND );
 int              _OOHG_SearchFormHandleInArray( HWND );
+BOOL             _OOHG_TGrid_KeyDownSent( HWND );
 void             _ProcessLib_DeInit( void );
 void             _RichEdit_DeInit( void );
 void             _ShlWAPI_DeInit( void );
