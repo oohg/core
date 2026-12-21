@@ -92,7 +92,7 @@ jobs:
             throw "Static libcurl link failed with exit code $LASTEXITCODE"
           }
 
-      - name: Assemble local development package
+      - name: Assemble local development packages
         shell: pwsh
         env:
           MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
@@ -155,13 +155,57 @@ jobs:
             throw "Expected at least four OOHG libraries in the package, found $($libraries.Count)"
           }
 
-          Compress-Archive -Path "$packageRoot\*" -DestinationPath $archive -CompressionLevel Optimal
+          & tar.exe -a -c -f "$archive" -C "$packageRoot" .
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to create the development package archive"
+          }
 
-      - name: Upload development package
+          $sourceRoot = "$env:RUNNER_TEMP\oohg-sources"
+          $sourceArchive = "$env:RUNNER_TEMP\oohg-sources.zip"
+          New-Item -ItemType Directory -Path $sourceRoot | Out-Null
+          robocopy $env:GITHUB_WORKSPACE $sourceRoot /E /XD .git harbour lib bin /NFL /NDL /NJH /NJS /NC /NS
+          if ($LASTEXITCODE -ge 8) {
+            throw "Failed to copy OOHG sources (robocopy exit code $LASTEXITCODE)"
+          }
+          & tar.exe -a -c -f "$sourceArchive" -C "$sourceRoot" .
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to create the sources-only archive"
+          }
+
+      - name: Smoke test extracted development package
+        shell: pwsh
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          $smokeRoot = "$env:RUNNER_TEMP\oohg-package-smoke"
+          $archive = "$env:RUNNER_TEMP\oohg-harbour-3.2.0-x64.zip"
+          New-Item -ItemType Directory -Path $smokeRoot | Out-Null
+          & tar.exe -xf "$archive" -C "$smokeRoot"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to extract the development package"
+          }
+
+          @'
+          PROCEDURE Main()
+             ? curl_version()
+          RETURN
+          '@ | Set-Content "$env:RUNNER_TEMP\package-smoke.prg" -Encoding ascii
+
+          $command = 'call "' + $smokeRoot + '\setenv.bat" && "' + $smokeRoot + '\harbour\bin\win\mingw64\hbmk2.exe" "' + $env:RUNNER_TEMP + '\package-smoke.prg" "' + $smokeRoot + '\oohg.hbc" -DHB_STATIC_CURL -run-'
+          & cmd.exe /d /c $command
+          if ($LASTEXITCODE -ne 0) {
+            throw "Extracted development package smoke test failed"
+          }
+
+      - name: Upload development packages
         uses: actions/upload-artifact@v5
         with:
           name: oohg-harbour-3.2.0-x64
-          path: ${{ runner.temp }}/oohg-harbour-3.2.0-x64.zip
+          path: |
+            ${{ runner.temp }}/oohg-harbour-3.2.0-x64.zip
+            ${{ runner.temp }}/oohg-sources.zip
+            lib/hb/mingw64/*.a
+            include/*_dyns.hbx
           if-no-files-found: error
 
   release:
@@ -180,5 +224,8 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: release-assets/*.zip
+          files: |
+            release-assets/*.zip
+            release-assets/lib/hb/mingw64/*.a
+            release-assets/include/*_dyns.hbx
           fail_on_unmatched_files: true
