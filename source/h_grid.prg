@@ -3147,7 +3147,10 @@ METHOD EditAllCells( nRow, nCol, lAppend, lOneRow, lChange ) CLASS TGrid
 FUNCTION SetGridMouseWheel( nRows )
 
    /*
-    * Mouse wheel of all the grids (TGrid and its subclasses); returns the previous value.
+    * Mouse wheel of GRID (also MULTISELECT and NAVIGATEBYCELL) and XBROWSE; returns the previous value.
+    * BROWSE, XBROWSE NAVIGATEBYCELL and CHECKLIST have their own handling of the wheel and are not affected.
+    * XBROWSE only loads the visible rows, so the listview has nothing to scroll: with 0 and -1 its
+    * wheel always moves the current row one row, as before.
     *    1 (default): every wheel step moves the current row one row (::Up() / ::Down())
     *    n > 1      : every wheel step moves the current row n rows
     *    0          : the wheel scrolls the view, as in a standard listview
@@ -3162,7 +3165,7 @@ FUNCTION SetGridMouseWheel( nRows )
 
    Return nOld
 
-FUNCTION _OOHG_TGrid_Events2( Self, hWnd, nMsg, wParam, lParam ) // CLASS TGrid
+FUNCTION _OOHG_TGrid_Events2( Self, hWnd, nMsg, wParam, lParam, lMoveRow ) // CLASS TGrid
 
    Local aCellData, nItem, i, aPos
 
@@ -3250,8 +3253,10 @@ FUNCTION _OOHG_TGrid_Events2( Self, hWnd, nMsg, wParam, lParam ) // CLASS TGrid
       Return 0
 
    ElseIf nMsg == WM_MOUSEWHEEL
-      /* SetGridMouseWheel(): 0 scrolls the view; -1 too when the grid has more than two pages of rows */
-      If s_nGridMouseWheel == 0 .OR. ( s_nGridMouseWheel < 0 .AND. ::ItemCount > 2 * ::CountPerPage )
+      /* SetGridMouseWheel(): 0 scrolls the view; -1 too when the grid has more than two pages of rows.
+         lMoveRow (XBROWSE): always move the current row */
+      If ! ( HB_ISLOGICAL( lMoveRow ) .AND. lMoveRow ) .AND. ;
+         ( s_nGridMouseWheel == 0 .OR. ( s_nGridMouseWheel < 0 .AND. ::ItemCount > 2 * ::CountPerPage ) )
          Return TGrid_ExecOldWndProc( hWnd, nMsg, wParam, lParam )
       EndIf
       For i := 1 To Max( s_nGridMouseWheel, 1 )
