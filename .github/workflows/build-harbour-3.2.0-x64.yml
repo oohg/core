@@ -125,6 +125,8 @@ jobs:
           set "LIB_GUI=lib\hb\mingw64"
           set "LIB_HRB=lib\win\mingw64"
           set "BIN_HRB=bin\win\mingw64"
+          set "C_INCLUDE_PATH=%HG_CCOMP%\include;%C_INCLUDE_PATH%"
+          set "CPLUS_INCLUDE_PATH=%HG_CCOMP%\include;%CPLUS_INCLUDE_PATH%"
           set "PATH=%HG_CCOMP%\bin;%HG_HRB%\%BIN_HRB%;%PATH%"
           '@ | Set-Content "$packageRoot\setenv.bat" -Encoding ascii
 
@@ -149,6 +151,9 @@ jobs:
           }
           if (-not (Test-Path "$packageRoot\mingw64\bin\gcc.exe")) {
             throw "MinGW-w64 compiler is missing from the package"
+          }
+          if (-not (Test-Path "$packageRoot\mingw64\include\stdarg.h")) {
+            throw "MinGW-w64 target stdarg.h is missing from the packaged toolchain"
           }
           $libraries = Get-ChildItem "$packageRoot\lib\hb\mingw64" -Filter *.a -File
           if ($libraries.Count -lt 4) {
@@ -186,6 +191,9 @@ jobs:
           & tar.exe -xf "$archive" -C "$smokeRoot"
           if ($LASTEXITCODE -ne 0) {
             throw "Failed to extract the development package"
+          }
+          if (-not (Test-Path "$smokeRoot\mingw64\include\stdarg.h")) {
+            throw "Extracted development package is missing MinGW-w64 target stdarg.h"
           }
 
           @'
