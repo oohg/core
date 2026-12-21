@@ -92,13 +92,76 @@ jobs:
             throw "Static libcurl link failed with exit code $LASTEXITCODE"
           }
 
-      - name: Upload libraries
+      - name: Assemble local development package
+        shell: pwsh
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          $packageRoot = "$env:RUNNER_TEMP\oohg-harbour-3.2.0-x64"
+          $archive = "$env:RUNNER_TEMP\oohg-harbour-3.2.0-x64.zip"
+          New-Item -ItemType Directory -Path $packageRoot | Out-Null
+
+          robocopy $env:GITHUB_WORKSPACE $packageRoot /E /XD .git harbour /NFL /NDL /NJH /NJS /NC /NS
+          if ($LASTEXITCODE -ge 8) {
+            throw "Failed to copy OOHG sources (robocopy exit code $LASTEXITCODE)"
+          }
+
+          robocopy "$env:GITHUB_WORKSPACE\harbour" "$packageRoot\harbour" /E /XD .git /NFL /NDL /NJH /NJS /NC /NS
+          if ($LASTEXITCODE -ge 8) {
+            throw "Failed to copy Harbour sources and build output (robocopy exit code $LASTEXITCODE)"
+          }
+
+          robocopy "$env:MSYS2_ROOT\ucrt64" "$packageRoot\mingw64" /E /NFL /NDL /NJH /NJS /NC /NS
+          if ($LASTEXITCODE -ge 8) {
+            throw "Failed to copy the MinGW-w64 toolchain (robocopy exit code $LASTEXITCODE)"
+          }
+
+          @'
+          @echo off
+          set "HG_ROOT=%~dp0"
+          set "HG_HRB=%HG_ROOT%harbour"
+          set "HG_CCOMP=%HG_ROOT%mingw64"
+          set "HG_MINGW=%HG_CCOMP%"
+          set "LIB_GUI=lib\hb\mingw64"
+          set "LIB_HRB=lib\win\mingw64"
+          set "BIN_HRB=bin\win\mingw64"
+          set "PATH=%HG_CCOMP%\bin;%HG_HRB%\%BIN_HRB%;%PATH%"
+          '@ | Set-Content "$packageRoot\setenv.bat" -Encoding ascii
+
+          @'
+          Local x64 build environment
+
+          Open Command Prompt in this folder and run:
+            call setenv.bat
+
+          Rebuild the OOHG libraries after changing OOHG sources:
+            call source\BuildLib.bat HM3264 -rebuild
+
+          Build an application from its source folder:
+            call "%HG_ROOT%\BuildApp.bat" HM3264 path\to\app -nr
+
+          The Harbour source and compiler are in harbour\; the MinGW-w64
+          compiler and libraries are in mingw64\.
+          '@ | Set-Content "$packageRoot\BUILDING.txt" -Encoding ascii
+
+          if (-not (Test-Path "$packageRoot\harbour\bin\win\mingw64\hbmk2.exe")) {
+            throw "Harbour compiler is missing from the package"
+          }
+          if (-not (Test-Path "$packageRoot\mingw64\bin\gcc.exe")) {
+            throw "MinGW-w64 compiler is missing from the package"
+          }
+          $libraries = Get-ChildItem "$packageRoot\lib\hb\mingw64" -Filter *.a -File
+          if ($libraries.Count -lt 4) {
+            throw "Expected at least four OOHG libraries in the package, found $($libraries.Count)"
+          }
+
+          Compress-Archive -Path "$packageRoot\*" -DestinationPath $archive -CompressionLevel Optimal
+
+      - name: Upload development package
         uses: actions/upload-artifact@v5
         with:
-          name: oohg-harbour-3.2.0-clang64
-          path: |
-            lib/hb/clang64/*.a
-            include/*_dyns.hbx
+          name: oohg-harbour-3.2.0-x64
+          path: ${{ runner.temp }}/oohg-harbour-3.2.0-x64.zip
           if-no-files-found: error
 
   release:
@@ -111,13 +174,11 @@ jobs:
       - name: Download build artifact
         uses: actions/download-artifact@v5
         with:
-          name: oohg-harbour-3.2.0-clang64
+          name: oohg-harbour-3.2.0-x64
           path: release-assets
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            release-assets/lib/hb/clang64/*.a
-            release-assets/include/*_dyns.hbx
+          files: release-assets/*.zip
           fail_on_unmatched_files: true
