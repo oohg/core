@@ -163,7 +163,7 @@ jobs:
           $sourceRoot = "$env:RUNNER_TEMP\oohg-sources"
           $sourceArchive = "$env:RUNNER_TEMP\oohg-sources.zip"
           New-Item -ItemType Directory -Path $sourceRoot | Out-Null
-          robocopy $env:GITHUB_WORKSPACE $sourceRoot /E /XD .git harbour lib bin /NFL /NDL /NJH /NJS /NC /NS
+          robocopy $env:GITHUB_WORKSPACE $sourceRoot /E /XD .git .github harbour lib bin mingw64 /NFL /NDL /NJH /NJS /NC /NS
           if ($LASTEXITCODE -ge 8) {
             throw "Failed to copy OOHG sources (robocopy exit code $LASTEXITCODE)"
           }
@@ -172,13 +172,16 @@ jobs:
             throw "Failed to create the sources-only archive"
           }
 
+          Copy-Item -LiteralPath $archive -Destination "$env:GITHUB_WORKSPACE\oohg-harbour-3.2.0-x64.zip"
+          Copy-Item -LiteralPath $sourceArchive -Destination "$env:GITHUB_WORKSPACE\oohg-sources.zip"
+
       - name: Smoke test extracted development package
         shell: pwsh
         env:
           MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
         run: |
           $smokeRoot = "$env:RUNNER_TEMP\oohg-package-smoke"
-          $archive = "$env:RUNNER_TEMP\oohg-harbour-3.2.0-x64.zip"
+          $archive = "$env:GITHUB_WORKSPACE\oohg-harbour-3.2.0-x64.zip"
           New-Item -ItemType Directory -Path $smokeRoot | Out-Null
           & tar.exe -xf "$archive" -C "$smokeRoot"
           if ($LASTEXITCODE -ne 0) {
@@ -202,8 +205,8 @@ jobs:
         with:
           name: oohg-harbour-3.2.0-x64
           path: |
-            ${{ runner.temp }}/oohg-harbour-3.2.0-x64.zip
-            ${{ runner.temp }}/oohg-sources.zip
+            oohg-harbour-3.2.0-x64.zip
+            oohg-sources.zip
             lib/hb/mingw64/*.a
             include/*_dyns.hbx
           if-no-files-found: error
