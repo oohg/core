@@ -2651,19 +2651,27 @@ STATIC FUNCTION GetCommandLineArgs
  * GRID repaint was spent there. A critical section doesn't leave the process.
  * Same behavior as the mutex: it's recursive, it does nothing before CreateGlobalMutex or
  * after DeleteGlobalMutex, and unlocking it without owning it does nothing (ReleaseMutex fails).
+ * The library and the MutexLock/MutexUnlock methods use _OOHG_GlobalMutexLock() and
+ * _OOHG_GlobalMutexUnlock(). The global mutex is still created, and _OOHG_GlobalMutex() still
+ * returns it, for code outside the library that uses it with WaitForSingleObject and ReleaseMutex.
  */
+static HANDLE hGlobalMutex = NULL;
 static CRITICAL_SECTION s_csGlobal;
 static BOOL s_bGlobal = FALSE;
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 HB_FUNC_STATIC( TAPPLICATION_CREATEGLOBALMUTEX )
 {
+   if( ! hGlobalMutex )
+   {
+      hGlobalMutex = CreateMutex( NULL, FALSE, NULL );
+   }
    if( ! s_bGlobal )
    {
       InitializeCriticalSection( &s_csGlobal );
       s_bGlobal = TRUE;
    }
-   hb_retl( TRUE );
+   hb_retl( hGlobalMutex != NULL );
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
@@ -2685,9 +2693,9 @@ void _OOHG_GlobalMutexUnlock( void )
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
-HANDLE _OOHG_GlobalMutex( void )          /* Obsolete: use _OOHG_GlobalMutexLock() and _OOHG_GlobalMutexUnlock() */
+HANDLE _OOHG_GlobalMutex( void )
 {
-   return NULL;
+   return hGlobalMutex;
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
@@ -2710,6 +2718,12 @@ HB_FUNC_STATIC( TAPPLICATION_DELETEGLOBALMUTEX )
       s_bGlobal = FALSE;
       DeleteCriticalSection( &s_csGlobal );
    }
-   hb_retl( TRUE );
+   if( hGlobalMutex )
+   {
+      CloseHandle( hGlobalMutex );
+      hGlobalMutex = NULL;
+   }
+   hb_retl( hGlobalMutex == NULL );
 }
+
 #pragma ENDDUMP

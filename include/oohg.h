@@ -630,7 +630,7 @@ HANDLE           _OOHG_LoadImage( const CHAR *, INT, INT, INT, HWND, LONG, BOOL 
 BOOL             _OOHG_UseGDIP( void );
 DWORD            _OOHG_RTL_Status( BOOL );
 HANDLE           _OOHG_GDIPLoadPicture( HGLOBAL, HWND, LONG, LONG, LONG, BOOL );
-HANDLE           _OOHG_GlobalMutex( void );                 /* obsolete */
+HANDLE           _OOHG_GlobalMutex( void );
 void             _OOHG_GlobalMutexLock( void );
 void             _OOHG_GlobalMutexUnlock( void );
 HBITMAP          _OOHG_ScaleImage( HWND, HBITMAP, LONG, LONG, BOOL, LONG, BOOL, int, int );
