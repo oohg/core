@@ -91,7 +91,7 @@ PHB_ITEM _OOHG_GetExistingObject( HWND hWnd, BOOL bForm, BOOL bForceAny )
 {
    PHB_ITEM pItem = NULL;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
 
    while( hWnd && ! pItem )
    {
@@ -114,7 +114,7 @@ PHB_ITEM _OOHG_GetExistingObject( HWND hWnd, BOOL bForm, BOOL bForceAny )
       pItem = GetControlObjectByHandle( hWnd, FALSE );
    }
 
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return pItem;
 }
@@ -971,13 +971,13 @@ static HMODULE hDllDWMAPI = NULL;
 
 void _DWMAPI_DeInit( void )
 {
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( hDllDWMAPI )
    {
       FreeLibrary( hDllDWMAPI );
       hDllDWMAPI = NULL;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 }
 
 HB_FUNC( _GETBITMAP )          /* FUNCTION _GetBitmap( hWnd, bAll ) -> hBitmap */

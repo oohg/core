@@ -1942,12 +1942,12 @@ static WNDPROC _OOHG_TTabRaw_lpfnOldWndProc( LONG_PTR lp )
 {
    static LONG_PTR lpfnOldWndProc = 0;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( ! lpfnOldWndProc )
    {
       lpfnOldWndProc = lp;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return (WNDPROC) lpfnOldWndProc;
 }

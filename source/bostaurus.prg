@@ -1079,13 +1079,13 @@ HBITMAP bt_LoadOLEPicture( TCHAR *FileName, const TCHAR *TypePictureResource, BO
    if( hGlobalAlloc == NULL )
        return NULL;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( _bt_OleInitialize_Flag_ == FALSE )
    {
       _bt_OleInitialize_Flag_ = TRUE;
       OleInitialize (NULL);
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    iPicture = NULL;
    CreateStreamOnHGlobal( hGlobalAlloc, TRUE, &iStream );
@@ -4084,7 +4084,7 @@ BOOL WINAPI win_Shell_GetImageLists( HIMAGELIST *phimlLarge, HIMAGELIST *phimlSm
    HMODULE hLib;
    BOOL bResult;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( Shell_GetImageLists == NULL )
    {
       hLib = LoadLibrary( "Shell32.dll" );
@@ -4098,7 +4098,7 @@ BOOL WINAPI win_Shell_GetImageLists( HIMAGELIST *phimlLarge, HIMAGELIST *phimlSm
    {
       bResult = Shell_GetImageLists( phimlLarge, phimlSmall );
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
    return( bResult );
 }
 
