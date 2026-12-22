@@ -10376,6 +10376,47 @@ HB_FUNC( TGRID_HEADER_CUSTOMDRAW )
    }
 }
 
+/*
+ * Image of the last cell asked by the listview with LVN_GETDISPINFO (VIRTUAL grids, ON QUERYDATA).
+ * The listview asks for the text and the image of each cell before painting it, so at the
+ * post-paint stage of the custom draw the image of the cell is already known and it's not asked
+ * again: in a VIRTUAL grid each ListView_GetItem fires one more ON QUERYDATA.
+ */
+static HWND s_hDispInfoGrid     = NULL;
+static int  s_iDispInfoItem     = -1;
+static int  s_iDispInfoSubItem  = -1;
+static int  s_iDispInfoImage    = -1;
+
+static void TGrid_DispInfoImage( NMLVDISPINFO *pDispInfo )
+{
+   if( pDispInfo->item.mask & LVIF_IMAGE )
+   {
+      s_hDispInfoGrid    = pDispInfo->hdr.hwndFrom;
+      s_iDispInfoItem    = pDispInfo->item.iItem;
+      s_iDispInfoSubItem = pDispInfo->item.iSubItem;
+      s_iDispInfoImage   = pDispInfo->item.iImage;
+   }
+}
+
+static int TGrid_SubItemImage( HWND hwnd, int iItem, int iSubItem )
+{
+   LV_ITEM LI;
+
+   if( hwnd == s_hDispInfoGrid && iItem == s_iDispInfoItem && iSubItem == s_iDispInfoSubItem )
+   {
+      return s_iDispInfoImage;
+   }
+
+   memset( &LI, 0, sizeof( LI ) );
+   LI.mask = LVIF_IMAGE;
+   LI.iImage = -1;
+   LI.iItem = iItem;
+   LI.iSubItem = iSubItem;
+   ListView_GetItem( hwnd, &LI );
+
+   return LI.iImage;
+}
+
 int TGrid_Notify_CustomDraw( PHB_ITEM pSelf, LPARAM lParam, BOOL bByCell, int iRow, int iCol, BOOL bCheckBoxes, BOOL bFocusRect, BOOL bNoGrid, BOOL bPLM )
 {
    LPNMLVCUSTOMDRAW lplvcd;
@@ -10399,20 +10440,11 @@ int TGrid_Notify_CustomDraw( PHB_ITEM pSelf, LPARAM lParam, BOOL bByCell, int iR
    }
    else if( lplvcd->nmcd.dwDrawStage == ( CDDS_SUBITEM | CDDS_ITEMPREPAINT ) )
    {
-      /* Get subitem's image and state */
+      /* Get subitem's state */
       memset( &LI, 0, sizeof( LI ) );
-      LI.state = 0;
-      LI.iImage = -1;
-      /* The image is only asked when the grid has an image list, and the text is not asked
-         because it was never used. In a VIRTUAL grid each ListView_GetItem fires one more
-         LVN_GETDISPINFO (ON QUERYDATA), so every cell asked for its data twice on each paint. */
-      if( oSelf->ImageList )
-      {
-         LI.mask = LVIF_IMAGE;
-         LI.iItem = lplvcd->nmcd.dwItemSpec;
-         LI.iSubItem = lplvcd->iSubItem;
-         ListView_GetItem( lplvcd->nmcd.hdr.hwndFrom, &LI );
-      }
+      /* Subitem's image and text are not asked here. In a VIRTUAL grid each ListView_GetItem fires
+         one more LVN_GETDISPINFO (ON QUERYDATA): the text was never used, and the image is asked
+         only at the post-paint stage (CDDS_SUBITEM | CDDS_ITEMPOSTPAINT), where it's painted. */
       /* The state (selected/focused) belongs to the row, so it's asked to the row.
          Windows also returns it for subitems, but Wine returns 0 when iSubItem > 0
          and then only the cell of the first column was painted as selected. */
@@ -10529,7 +10561,7 @@ int TGrid_Notify_CustomDraw( PHB_ITEM pSelf, LPARAM lParam, BOOL bByCell, int iR
          }
       }
 
-      if( LI.iImage != -1 )                                 /* Subitem has image? */
+      if( oSelf->ImageList )                                /* Subitem may have image? It's asked at post-paint */
       {
          return CDRF_NOTIFYPOSTPAINT;
       }
@@ -10542,24 +10574,27 @@ int TGrid_Notify_CustomDraw( PHB_ITEM pSelf, LPARAM lParam, BOOL bByCell, int iR
    }
    else if( lplvcd->nmcd.dwDrawStage == ( CDDS_SUBITEM | CDDS_ITEMPOSTPAINT ) )
    {
-      /* Get subitem's image and state */
+      /* Get subitem's image: this is the only stage where it's needed (see CDDS_ITEMPREPAINT).
+         In a VIRTUAL grid it's the one just answered to LVN_GETDISPINFO (see TGrid_SubItemImage) */
       memset( &LI, 0, sizeof( LI ) );
       LI.iImage = -1;
-      LI.state = 0;
-      /* Like at CDDS_ITEMPREPAINT, the image only with image list */
       if( oSelf->ImageList )
       {
-         LI.mask = LVIF_IMAGE;
-         LI.iItem = lplvcd->nmcd.dwItemSpec;
-         LI.iSubItem = lplvcd->iSubItem;
-         ListView_GetItem( lplvcd->nmcd.hdr.hwndFrom, &LI );
+         LI.iImage = TGrid_SubItemImage( lplvcd->nmcd.hdr.hwndFrom, (int) lplvcd->nmcd.dwItemSpec, lplvcd->iSubItem );
       }
-      /* Like at CDDS_ITEMPREPAINT, the state is asked to the row (Wine) */
-      LI.state = ListView_GetItemState( lplvcd->nmcd.hdr.hwndFrom, lplvcd->nmcd.dwItemSpec, LVIS_SELECTED );
 
       /* Get subitem's row (y) and col (x) */
       x = lplvcd->iSubItem + 1;
       y = lplvcd->nmcd.dwItemSpec + 1;
+
+      /* Nothing to paint: no image, and not the first subitem without image nor checkbox */
+      if( ( LI.iImage == -1 ) && ! ( ( x == 1 ) && ( ! bCheckBoxes ) && bPLM ) )
+      {
+         return CDRF_DODEFAULT;
+      }
+
+      /* Like at CDDS_ITEMPREPAINT, the state is asked to the row (Wine) */
+      LI.state = ListView_GetItemState( lplvcd->nmcd.hdr.hwndFrom, lplvcd->nmcd.dwItemSpec, LVIS_SELECTED );
 
       /* Get text's background color */
       if( LI.state & LVIS_SELECTED )
@@ -10752,6 +10787,9 @@ HB_FUNC( GETGRIDDISPINFOINDEX )
    int iItem = pDispInfo->item.iItem;
    int iSubItem = pDispInfo->item.iSubItem;
 
+   /* A new LVN_GETDISPINFO: forget the image of the previous one (see TGrid_SubItemImage) */
+   s_hDispInfoGrid = NULL;
+
    hb_reta( 2 );
    HB_STORNI( iItem + 1 , -1, 1 );
    HB_STORNI( iSubItem + 1 , -1, 2 );
@@ -10771,12 +10809,14 @@ HB_FUNC( SETGRIDQUERYDATA )
    {
       pDispInfo->item.iImage = -1;
    }
+   TGrid_DispInfoImage( pDispInfo );
 }
 
 HB_FUNC( SETGRIDQUERYIMAGE )
 {
     NMLVDISPINFO *pDispInfo = NMLVDISPINFOparam( 1 );
     pDispInfo->item.iImage = hb_parni( 2 );
+    TGrid_DispInfoImage( pDispInfo );
 }
 
 #pragma ENDDUMP
