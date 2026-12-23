@@ -4279,6 +4279,12 @@ STATIC FUNCTION TGrid_CreateColorArray( aGrid, nItem, uColor, uDynamicColor, nWi
 
    aTemp := Array( nWidth )
 
+   // No color at all (for example, no DYNAMICFORECOLOR): there is nothing to evaluate
+   IF AScan( uColor, { |x| x != NIL } ) == 0
+      aGrid[ nItem ] := aTemp
+      RETURN aGrid
+   ENDIF
+
    _PushEventInfo()
    _OOHG_ThisForm      := ::Parent
    _OOHG_ThisType      := "C"
@@ -4289,6 +4295,17 @@ STATIC FUNCTION TGrid_CreateColorArray( aGrid, nItem, uColor, uDynamicColor, nWi
    IF HB_ISLOGICAL( lSetThisCellInfo ) .AND. ! lSetThisCellInfo
       // Set lSetThisCellInfo to .F. to avoid endless loop when calling this function inside the ON QUERYDATA block.
       AEval( aTemp, { |x,i| aTemp[ i ] := _OOHG_GetArrayItem( uColor, i, nItem, uExtra ), x } )
+   ELSEIF nItem > ::ItemCount
+      /*
+       * The row is not in the listview yet (AddItem calls SetItemColor before adding it),
+       * so its cells have no rectangle. _SetThisCellInfo asked the listview for the rectangle
+       * of every cell (GetWindowRect and LVM_GETSUBITEMRECT), which made loading many rows
+       * with AddItem very slow. The row and an empty rectangle are set once, and for each
+       * cell only the column and the value.
+       */
+      _SetThisCellIndex( nItem, 1, uExtra[ 1 ] )
+      AEval( aTemp, { |x,i| _OOHG_ThisItemColIndex := i, _OOHG_ThisItemCellValue := uExtra[ i ], aTemp[ i ] := _OOHG_GetArrayItem( uColor, i, nItem, uExtra ), x } )
+      _ClearThisCellInfo()
    ELSE
       AEval( aTemp, { |x,i| _SetThisCellInfo( Self:hWnd, nItem, i, uExtra[ i ] ), aTemp[ i ] := _OOHG_GetArrayItem( uColor, i, nItem, uExtra ), x } )
       _ClearThisCellInfo()
@@ -6649,6 +6666,19 @@ FUNCTION _SetThisCellInfo( hWnd, nRow, nCol, uValue )
 
    RETURN NIL
 
+// Like _SetThisCellInfo, but without the cell's rectangle (the row is not added yet)
+STATIC FUNCTION _SetThisCellIndex( nRow, nCol, uValue )
+
+   _OOHG_ThisItemRowIndex   := nRow
+   _OOHG_ThisItemColIndex   := nCol
+   _OOHG_ThisItemCellRow    := 0
+   _OOHG_ThisItemCellCol    := 0
+   _OOHG_ThisItemCellWidth  := 0
+   _OOHG_ThisItemCellHeight := 0
+   _OOHG_ThisItemCellValue  := uValue
+
+   RETURN NIL
+
 FUNCTION _ClearThisCellInfo()
 
    _OOHG_ThisItemRowIndex   := 0
@@ -8850,7 +8880,29 @@ HB_FUNC( INITLISTVIEWCOLUMNS )
    }
 }
 
-static void _OOHG_ListView_FillItem( HWND hwnd, int nItem, PHB_ITEM pItems )
+/*
+ * The messages that OOHG sends to its own grid to insert and fill rows (LVM_INSERTITEM,
+ * LVM_SETITEM, LVM_GETITEMCOUNT) are passed directly to the listview's window procedure.
+ * With SendMessage they went through SubClassFunc -> _OOHG_WndProc -> ::OverWndProc and
+ * ::Events in Harbour, which don't process them, and under Wine also through another
+ * subclass that is set on top of OOHG's one and costs about 35 microseconds per message
+ * (17000 rows of 8 columns: 5 s instead of 0.3 s).
+ * These functions are only used with listviews created by INITLISTVIEW (GRID, BROWSE,
+ * XBROWSE), so the procedure saved by _OOHG_TGrid_lpfnOldWndProc is the right one. The
+ * layers on top of the grid don't see these messages, which are of no interest to them.
+ */
+static LRESULT _OOHG_ListView_Send( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam )
+{
+   WNDPROC lpfnOld = _OOHG_TGrid_lpfnOldWndProc( 0 );
+
+   if( lpfnOld )
+   {
+      return CallWindowProc( lpfnOld, hwnd, uMsg, wParam, lParam );
+   }
+   return SendMessage( hwnd, uMsg, wParam, lParam );
+}
+
+static void _OOHG_ListView_FillItemFrom( HWND hwnd, int nItem, PHB_ITEM pItems, ULONG ulFirst )
 {
    LV_ITEM LI;
    ULONG s, ulLen;
@@ -8858,7 +8910,7 @@ static void _OOHG_ListView_FillItem( HWND hwnd, int nItem, PHB_ITEM pItems )
 
    ulLen = hb_arrayLen( pItems );
 
-   for( s = 0; s < ulLen; s++ )
+   for( s = ulFirst; s < ulLen; s++ )
    {
       LI.mask = LVIF_TEXT | LVIF_IMAGE;
       LI.state = 0;
@@ -8868,8 +8920,42 @@ static void _OOHG_ListView_FillItem( HWND hwnd, int nItem, PHB_ITEM pItems )
       ImageFillParameter( &pStruct, hb_arrayGetItemPtr( pItems, s + 1 ) );
       LI.pszText = pStruct.cString;
       LI.iImage = pStruct.iImage1;
-      ListView_SetItem( hwnd, &LI );
+      _OOHG_ListView_Send( hwnd, LVM_SETITEM, 0, (LPARAM) &LI );
    }
+}
+
+static void _OOHG_ListView_FillItem( HWND hwnd, int nItem, PHB_ITEM pItems )
+{
+   _OOHG_ListView_FillItemFrom( hwnd, nItem, pItems, 0 );
+}
+
+/*
+ * The row is inserted with the text and image of its first column. It was inserted empty
+ * and then its text was changed, and that change sent LVN_ITEMCHANGING and LVN_ITEMCHANGED
+ * to the parent window for every row (OOHG only uses them when the state changes).
+ */
+static int _OOHG_ListView_InsertFilled( HWND h, int iPos, PHB_ITEM hArray )
+{
+   LV_ITEM LI;
+   struct IMAGE_PARAMETER pStruct;
+   int nItem;
+
+   ImageFillParameter( &pStruct, hb_arrayGetItemPtr( hArray, 1 ) );
+   LI.mask = LVIF_TEXT | LVIF_IMAGE;
+   LI.state = 0;
+   LI.stateMask = 0;
+   LI.iItem = iPos;
+   LI.iSubItem = 0;
+   LI.pszText = pStruct.cString;
+   LI.iImage = pStruct.iImage1;
+   nItem = (int) _OOHG_ListView_Send( h, LVM_INSERTITEM, 0, (LPARAM) &LI );
+
+   if( nItem > -1 )
+   {
+      _OOHG_ListView_FillItemFrom( h, nItem, hArray, 1 );
+   }
+
+   return nItem;
 }
 
 HB_FUNC( SETGRIDCOLUMNJUSTIFY )
@@ -8968,11 +9054,9 @@ HB_FUNC( REMOVEGRIDCOLUMNIMAGE )
 HB_FUNC( ADDLISTVIEWITEMS )
 {
    PHB_ITEM hArray;
-   LV_ITEM LI;
    HWND h;
    int c;
    int nItem;
-   char empty[] = "";
 
    hArray = hb_param( 2, HB_IT_ARRAY );
    if( ! hArray || hb_arrayLen( hArray ) == 0 )
@@ -8980,22 +9064,9 @@ HB_FUNC( ADDLISTVIEWITEMS )
       return;
    }
    h = HWNDparam( 1 );
-   c = ListView_GetItemCount( h );
+   c = (int) _OOHG_ListView_Send( h, LVM_GETITEMCOUNT, 0, 0 );
 
-   /* First "default" item */
-   LI.mask = LVIF_TEXT | LVIF_IMAGE;
-   LI.state = 0;
-   LI.stateMask = 0;
-   LI.iItem = c;
-   LI.iSubItem = 0;
-   LI.pszText = empty;
-   LI.iImage = -1;
-   nItem = ListView_InsertItem( h, &LI );
-
-   if( nItem > -1 )
-   {
-      _OOHG_ListView_FillItem( h, nItem, hArray );
-   }
+   nItem = _OOHG_ListView_InsertFilled( h, c, hArray );
 
    hb_retni( nItem + 1 );
 }
@@ -9003,11 +9074,9 @@ HB_FUNC( ADDLISTVIEWITEMS )
 HB_FUNC( INSERTLISTVIEWITEM )
 {
    PHB_ITEM hArray;
-   LV_ITEM LI;
    HWND h;
    int c;
    int nItem;
-   char empty[] = "";
 
    hArray = hb_param( 2, HB_IT_ARRAY );
    if( ! hArray || hb_arrayLen( hArray ) == 0 )
@@ -9017,20 +9086,7 @@ HB_FUNC( INSERTLISTVIEWITEM )
    h = HWNDparam( 1 );
    c = hb_parni( 3 ) - 1;
 
-   /* First "default" item */
-   LI.mask = LVIF_TEXT | LVIF_IMAGE;
-   LI.state = 0;
-   LI.stateMask = 0;
-   LI.iItem = c;
-   LI.iSubItem = 0;
-   LI.pszText = empty;
-   LI.iImage = -1;
-   nItem = ListView_InsertItem( h, &LI );
-
-   if( nItem > -1)
-   {
-      _OOHG_ListView_FillItem( h, nItem, hArray );
-   }
+   nItem = _OOHG_ListView_InsertFilled( h, c, hArray );
 
    hb_retni( nItem + 1 );
 }
@@ -9366,7 +9422,8 @@ HB_FUNC( LISTVIEWGETITEMROW )
 
 HB_FUNC( LISTVIEWGETITEMCOUNT )
 {
-   hb_retnl( ListView_GetItemCount( HWNDparam( 1 ) ) );
+   /* Directly to the listview's procedure (see _OOHG_ListView_Send): ::ItemCount is asked very often */
+   hb_retnl( (long) _OOHG_ListView_Send( HWNDparam( 1 ), LVM_GETITEMCOUNT, 0, 0 ) );
 }
 
 
