@@ -4683,8 +4683,8 @@ METHOD CurrentCol( nValue ) CLASS TXBrowseByCell
          EndIf
       EndIf
 
-      // Ensure cell is visible
-      ListView_RedrawItems( ::hWnd, ::nRowPos, ::ItemCount )
+      // Repaint the current row (only the column changed)
+      ListView_RedrawItems( ::hWnd, ::nRowPos, ::nRowPos )
    EndIf
 
    Return ::nColPos
