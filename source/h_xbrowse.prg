@@ -1229,6 +1229,11 @@ METHOD Events( hWnd, nMsg, wParam, lParam ) CLASS TXBrowse
 
       Return 0
 
+   ElseIf nMsg == WM_MOUSEWHEEL
+      // XBROWSE only loads the visible rows, so the listview has nothing to scroll:
+      // the wheel always moves the current row (see SetGridMouseWheel())
+      Return _OOHG_TGrid_Events2( Self, hWnd, nMsg, wParam, lParam, .T. )
+
    ElseIf nMsg == WM_KEYDOWN
       Do Case
       Case ::FirstVisibleColumn == 0

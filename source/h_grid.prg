@@ -66,6 +66,9 @@
 #include "i_windefs.ch"
 #include "i_init.ch"
 
+/* Mouse wheel of the grids, see SetGridMouseWheel() */
+STATIC s_nGridMouseWheel := 1
+
 CLASS TGrid FROM TControl
 
    DATA ActiveTGridCtrl           INIT NIL
@@ -3141,7 +3144,28 @@ METHOD EditAllCells( nRow, nCol, lAppend, lOneRow, lChange ) CLASS TGrid
 
    Return lSomethingEdited
 
-FUNCTION _OOHG_TGrid_Events2( Self, hWnd, nMsg, wParam, lParam ) // CLASS TGrid
+FUNCTION SetGridMouseWheel( nRows )
+
+   /*
+    * Mouse wheel of GRID (also MULTISELECT and NAVIGATEBYCELL) and XBROWSE; returns the previous value.
+    * BROWSE, XBROWSE NAVIGATEBYCELL and CHECKLIST have their own handling of the wheel and are not affected.
+    * XBROWSE only loads the visible rows, so the listview has nothing to scroll: with 0 and -1 its
+    * wheel always moves the current row one row, as before.
+    *    1 (default): every wheel step moves the current row one row (::Up() / ::Down())
+    *    n > 1      : every wheel step moves the current row n rows
+    *    0          : the wheel scrolls the view, as in a standard listview
+    *   -1          : mixed, moves the current row when the grid has at most two pages of rows
+    *                 and scrolls the view when it has more (checked on every wheel step)
+    */
+   Local nOld := s_nGridMouseWheel
+
+   If HB_ISNUMERIC( nRows )
+      s_nGridMouseWheel := iif( nRows < 0, -1, Int( nRows ) )
+   EndIf
+
+   Return nOld
+
+FUNCTION _OOHG_TGrid_Events2( Self, hWnd, nMsg, wParam, lParam, lMoveRow ) // CLASS TGrid
 
    Local aCellData, nItem, i, aPos
 
@@ -3229,11 +3253,19 @@ FUNCTION _OOHG_TGrid_Events2( Self, hWnd, nMsg, wParam, lParam ) // CLASS TGrid
       Return 0
 
    ElseIf nMsg == WM_MOUSEWHEEL
-      If GET_WHEEL_DELTA_WPARAM( wParam ) > 0
-         ::Up()
-      Else
-         ::Down()
+      /* SetGridMouseWheel(): 0 scrolls the view; -1 too when the grid has more than two pages of rows.
+         lMoveRow (XBROWSE): always move the current row */
+      If ! ( HB_ISLOGICAL( lMoveRow ) .AND. lMoveRow ) .AND. ;
+         ( s_nGridMouseWheel == 0 .OR. ( s_nGridMouseWheel < 0 .AND. ::ItemCount > 2 * ::CountPerPage ) )
+         Return TGrid_ExecOldWndProc( hWnd, nMsg, wParam, lParam )
       EndIf
+      For i := 1 To Max( s_nGridMouseWheel, 1 )
+         If GET_WHEEL_DELTA_WPARAM( wParam ) > 0
+            ::Up()
+         Else
+            ::Down()
+         EndIf
+      Next
       IF _OOHG_GridScrollOnWheel .AND. IsWindowStyle( ::hWnd, WS_VSCROLL )
          ::VScrollUpdate()
       ENDIF
