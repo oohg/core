@@ -220,6 +220,7 @@ CLASS TApplication
    METHOD HelpButton              SETGET
    METHOD HotKeySet
    METHOD hWnd
+   METHOD GlobalMutex
    METHOD MainClientHeight        SETGET
    METHOD MainClientWidth         SETGET
    METHOD MainName
@@ -2654,10 +2655,17 @@ STATIC FUNCTION GetCommandLineArgs
  * The library and the MutexLock/MutexUnlock methods use _OOHG_GlobalMutexLock() and
  * _OOHG_GlobalMutexUnlock(). The global mutex is still created, and _OOHG_GlobalMutex() still
  * returns it, for code outside the library that uses it with WaitForSingleObject and ReleaseMutex.
+ *
+ * App:GlobalMutex(.T.) / App:GlobalMutex() can be used to restore mutex locking for the
+ * library and TApplication's MutexLock/MutexUnlock methods. The default is the critical section.
+ * A program using a critical section has no way for direct callers that hold hGlobalMutex to
+ * correctly synchronize with the critical section, because Windows mutex handles and critical
+ * sections are independent synchronization objects.
  */
 static HANDLE hGlobalMutex = NULL;
 static CRITICAL_SECTION s_csGlobal;
 static BOOL s_bGlobal = FALSE;
+static BOOL s_bUseMutex = FALSE;
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 HB_FUNC_STATIC( TAPPLICATION_CREATEGLOBALMUTEX )
@@ -2677,7 +2685,14 @@ HB_FUNC_STATIC( TAPPLICATION_CREATEGLOBALMUTEX )
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 void _OOHG_GlobalMutexLock( void )
 {
-   if( s_bGlobal )
+   if( s_bUseMutex )
+   {
+      if( hGlobalMutex )
+      {
+         WaitForSingleObject( hGlobalMutex, INFINITE );
+      }
+   }
+   else if( s_bGlobal )
    {
       EnterCriticalSection( &s_csGlobal );
    }
@@ -2686,7 +2701,14 @@ void _OOHG_GlobalMutexLock( void )
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 void _OOHG_GlobalMutexUnlock( void )
 {
-   if( s_bGlobal && s_csGlobal.RecursionCount > 0 && (DWORD) (HB_PTRUINT) s_csGlobal.OwningThread == GetCurrentThreadId() )
+   if( s_bUseMutex )
+   {
+      if( hGlobalMutex )
+      {
+         ReleaseMutex( hGlobalMutex );
+      }
+   }
+   else if( s_bGlobal && s_csGlobal.RecursionCount > 0 && (DWORD) (HB_PTRUINT) s_csGlobal.OwningThread == GetCurrentThreadId() )
    {
       LeaveCriticalSection( &s_csGlobal );
    }
@@ -2696,6 +2718,16 @@ void _OOHG_GlobalMutexUnlock( void )
 HANDLE _OOHG_GlobalMutex( void )
 {
    return hGlobalMutex;
+}
+
+/*--------------------------------------------------------------------------------------------------------------------------------*/
+HB_FUNC_STATIC( TAPPLICATION_GLOBALMUTEX )
+{
+   if( HB_ISLOG( 1 ) )
+   {
+      s_bUseMutex = hb_parl( 1 );
+   }
+   hb_retl( s_bUseMutex );
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
