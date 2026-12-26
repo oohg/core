@@ -2645,7 +2645,10 @@ STATIC FUNCTION GetCommandLineArgs
 #include "oohg.h"
 
 /*
- * The global lock is a critical section instead of a mutex.
+ * The global lock can use either a critical section or a mutex. Mutex locking is the
+ * default to preserve compatibility with older applications that coordinate through
+ * _OOHG_GlobalMutex(). Critical-section locking can be selected for better performance
+ * where external callers do not need to synchronize through that mutex handle.
  * Under Wine every WaitForSingleObject/ReleaseMutex on a mutex goes to the wineserver
  * (about 20 microseconds per pair, 0.9 under Windows) and OOHG takes the lock several
  * times for every message (window procedures, object lookups), so most of the time of a
@@ -2656,8 +2659,8 @@ STATIC FUNCTION GetCommandLineArgs
  * _OOHG_GlobalMutexUnlock(). The global mutex is still created, and _OOHG_GlobalMutex() still
  * returns it, for code outside the library that uses it with WaitForSingleObject and ReleaseMutex.
  *
- * App:GlobalMutex(.T.) / App:GlobalMutex() can be used to restore mutex locking for the
- * library and TApplication's MutexLock/MutexUnlock methods. The default is the critical section.
+ * App:GlobalMutex(.F.) selects critical-section locking for the library and TApplication's
+ * MutexLock/MutexUnlock methods. App:GlobalMutex(.T.) selects mutex locking.
  * A program using a critical section has no way for direct callers that hold hGlobalMutex to
  * correctly synchronize with the critical section, because Windows mutex handles and critical
  * sections are independent synchronization objects.
@@ -2665,7 +2668,7 @@ STATIC FUNCTION GetCommandLineArgs
 static HANDLE hGlobalMutex = NULL;
 static CRITICAL_SECTION s_csGlobal;
 static BOOL s_bGlobal = FALSE;
-static BOOL s_bUseMutex = FALSE;
+static BOOL s_bUseMutex = TRUE;
 static LONG s_nLockCount = 0;
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
