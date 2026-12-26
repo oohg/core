@@ -2666,6 +2666,7 @@ static HANDLE hGlobalMutex = NULL;
 static CRITICAL_SECTION s_csGlobal;
 static BOOL s_bGlobal = FALSE;
 static BOOL s_bUseMutex = FALSE;
+static LONG s_nLockCount = 0;
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 HB_FUNC_STATIC( TAPPLICATION_CREATEGLOBALMUTEX )
@@ -2689,12 +2690,17 @@ void _OOHG_GlobalMutexLock( void )
    {
       if( hGlobalMutex )
       {
-         WaitForSingleObject( hGlobalMutex, INFINITE );
+         DWORD dwResult = WaitForSingleObject( hGlobalMutex, INFINITE );
+         if( dwResult == WAIT_OBJECT_0 || dwResult == WAIT_ABANDONED )
+         {
+            InterlockedIncrement( &s_nLockCount );
+         }
       }
    }
    else if( s_bGlobal )
    {
       EnterCriticalSection( &s_csGlobal );
+      InterlockedIncrement( &s_nLockCount );
    }
 }
 
@@ -2705,12 +2711,19 @@ void _OOHG_GlobalMutexUnlock( void )
    {
       if( hGlobalMutex )
       {
-         ReleaseMutex( hGlobalMutex );
+         if( ReleaseMutex( hGlobalMutex ) && InterlockedCompareExchange( &s_nLockCount, 0, 0 ) > 0 )
+         {
+            InterlockedDecrement( &s_nLockCount );
+         }
       }
    }
    else if( s_bGlobal && s_csGlobal.RecursionCount > 0 && (DWORD) (HB_PTRUINT) s_csGlobal.OwningThread == GetCurrentThreadId() )
    {
       LeaveCriticalSection( &s_csGlobal );
+      if( InterlockedCompareExchange( &s_nLockCount, 0, 0 ) > 0 )
+      {
+         InterlockedDecrement( &s_nLockCount );
+      }
    }
 }
 
@@ -2725,7 +2738,27 @@ HB_FUNC_STATIC( TAPPLICATION_GLOBALMUTEX )
 {
    if( HB_ISLOG( 1 ) )
    {
-      s_bUseMutex = hb_parl( 1 );
+      BOOL bNewValue = hb_parl( 1 );
+      BOOL bCanSwitch = InterlockedCompareExchange( &s_nLockCount, 0, 0 ) == 0;
+      if( bCanSwitch && bNewValue != s_bUseMutex && s_bUseMutex && hGlobalMutex )
+      {
+         if( bNewValue == FALSE )
+         {
+            DWORD dwResult = WaitForSingleObject( hGlobalMutex, 0 );
+            if( dwResult == WAIT_OBJECT_0 )
+            {
+               ReleaseMutex( hGlobalMutex );
+            }
+            else
+            {
+               bCanSwitch = FALSE;
+            }
+         }
+      }
+      if( bCanSwitch && bNewValue != s_bUseMutex )
+      {
+         s_bUseMutex = bNewValue;
+      }
    }
    hb_retl( s_bUseMutex );
 }
