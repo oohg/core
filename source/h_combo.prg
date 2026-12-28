@@ -1221,6 +1221,13 @@ METHOD DeleteItem( nPos ) CLASS TCombo
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 METHOD DeleteAllItems() CLASS TCombo
 
+   /* Empty also the internal list, so AddItem and Refresh don't bring back the removed items */
+   IF ::lUsesTComboArray
+      ::WorkArea := TComboArray():New( {}, ::lNoClone )
+   ENDIF
+   IF HB_ISARRAY( ::aValueSource )
+      ::aValueSource := {}
+   ENDIF
    ::aValues := {}
    ::xOldValue := NIL
    ::OldValue := NIL
