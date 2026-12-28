@@ -105,6 +105,7 @@ CLASS TCombo FROM TLabel
    DATA uWorkArea                 INIT ""
 
    METHOD AddItem
+   METHOD aItems                  SETGET
    METHOD Autosize                SETGET
    METHOD AutosizeDropDown
    METHOD CaretPos                SETGET
@@ -428,6 +429,20 @@ METHOD VisibleItems() CLASS TCombo
    ENDIF
 
    RETURN nRet
+
+/*--------------------------------------------------------------------------------------------------------------------------------*/
+METHOD aItems( aRows ) CLASS TCombo
+
+   /*
+    * Same name as in GRID and LISTBOX.
+    * To set: same as Rows (an array loads the items, NIL removes all).
+    * To get: returns the items shown in the control (GetItems), as GRID and LISTBOX do.
+    */
+   IF PCount() > 0
+      ::Rows( aRows )
+   ENDIF
+
+   RETURN ::GetItems()
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 METHOD Rows( aRows ) CLASS TCombo
