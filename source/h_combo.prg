@@ -580,7 +580,7 @@ METHOD Value( uValue ) CLASS TCombo
 
    IF Len( ::aValues ) == 0
       IF ::ItemCount > 0
-         ::DeleteAllItems()
+         TCombo_ResetItems( Self )
       ENDIF
       uRet := 0
    ELSE
@@ -1075,7 +1075,7 @@ METHOD ItemBySource( uValue, uData ) CLASS TCombo
 
    IF Len( ::aValues ) == 0
       IF ::ItemCount > 0
-         ::DeleteAllItems()
+         TCombo_ResetItems( Self )
       ENDIF
    ELSE
       IF ! Empty( uValue ) .AND. ::IsValTypeOK( uValue )
@@ -1221,6 +1221,20 @@ METHOD DeleteItem( nPos ) CLASS TCombo
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 METHOD DeleteAllItems() CLASS TCombo
 
+   /* Empty also the internal list, so AddItem and Refresh don't bring back the removed items */
+   IF ::lUsesTComboArray
+      ::WorkArea := TComboArray():New( {}, ::lNoClone )
+   ENDIF
+   IF HB_ISARRAY( ::aValueSource )
+      ::aValueSource := {}
+   ENDIF
+
+   RETURN TCombo_ResetItems( Self )
+
+/*--------------------------------------------------------------------------------------------------------------------------------*/
+STATIC FUNCTION TCombo_ResetItems( Self )
+
+   /* Empties the control and aValues, but not the data source (used by Value and ItemBySource) */
    ::aValues := {}
    ::xOldValue := NIL
    ::OldValue := NIL
