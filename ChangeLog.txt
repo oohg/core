@@ -14,6 +14,70 @@
  * Use #nnn-PRG to refer to a pull request.
  */
  
+2026-12-28 18:42 UTC+0000 Copilot <198982749+Copilot@users.noreply.github.com>
+  ; Reconciliation of commits on main with committer dates from
+    2026-12-01 through 2026-12-28 (UTC). Commit IDs also identify
+    duplicate changes, merges and changelog maintenance.
+  * core\include\oohg.h
+  * core\source\h_application.prg
+  * core\source\*.prg
+  * core\source\*.c
+    % Use a critical section for internal global locking, especially to
+      reduce Wine overhead. Retain the global mutex for external callers;
+      the internal lock and the retained mutex are separate. (3418fed)
+  #682-PRG
+  * core\.github\workflows\build-harbour-3.2.0-x64.yml
+    + Package Harbour, MinGW and OOHG for local builds, and provide a
+      sources-only ZIP. Smoke-test the extracted package. (152e6f8)
+  #689-PRG
+    * Update workflow actions for Node.js 24 and use the UCRT64 OpenSSL
+      include path. (12dd705, 99773b9)
+    * Reuse the preinstalled MSYS2 and switch the Harbour build to UCRT64.
+      (3ebebee, bd9fb17)
+    + Build Harbour 3.2.0 x64 libraries, initially with Clang64, and
+      publish build artifacts in releases. (8884bf7, 096249a, de77952)
+    * Configure the curl dependency path for the Windows build. (acbf2ab)
+  * core\source\h_dll.prg
+    * Avoid incompatible function-pointer casts in DLL calls. (dfb46c4)
+  * core\source\c_controlmisc.c
+  * core\source\h_grid.prg
+    * Use empty string initializers. (cd5cfdd)
+  * core\source\h_grid.prg
+    ! Fix grid redraw after scrollbar updates. (ec2f6cd)
+  * core\compile_MINGW.BAT
+  * core\oohg.hbc
+    - Remove xhb from the default Harbour link libraries. (f21205b)
+  * core\oohg.hbc
+  * core\README.md
+  * core\.github\workflows\build-harbour-3.2.0-x64.yml
+    + Support and document static curl linking for Harbour. (94c7d12)
+  * core\source\BuildLib.bat
+  * core\buildapp.bat
+  * core\*.bat
+  * core\source\*.bat
+    * Update copyright years and batch-file notices and attribution.
+      (82c618c, d139a38, e1cfd4e, cdcf6c2, a0c7351, 1a4f0b3)
+  #675-PRG
+  #676-PRG
+  * core\.gitignore
+    * Ignore static library archives. (cc4e226)
+  * core\.gitattributes
+    * Normalize line endings and remove a duplicate line. (a93675f)
+  * core\include\i_grid.ch
+    ; Add a blank line for readability. (c29fe8a)
+  * core\ChangeLog.txt
+    ; The entries below already describe the grid and browse selection
+      fixes (9f06d7b), MARKROW (fdc9b5a, 49b85a2), MULTILINEHEADERS
+      (e24b889), menu font and Wine menu fixes (91771b8, f602800),
+      outside-click cancellation (ab4d337, 2cdae0b), modal-window release
+      (1b4cedf), tree selection colors (e3d05fc), and the BuildLib fix
+      (0084e02).
+    ; Changelog updates, restoration, and duplicate-entry cleanup:
+      894e216, bd1ab27, fce2aad, cb3a83b, 696a83c, 1030632,
+      a6eda32, 1a72c1b, ab14588, bbeb93e.
+    ; Integration merges: 12f4216, 76a61d2, fd95485, c4597c7,
+      bbf96e0, 1d5a65a.
+
 2026-12-11 19:21 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\source\BuildLib.bat
     ! HM3264 build fails.
