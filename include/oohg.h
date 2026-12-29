@@ -631,6 +631,13 @@ BOOL             _OOHG_UseGDIP( void );
 DWORD            _OOHG_RTL_Status( BOOL );
 HANDLE           _OOHG_GDIPLoadPicture( HGLOBAL, HWND, LONG, LONG, LONG, BOOL );
 HANDLE           _OOHG_GlobalMutex( void );
+/*
+ * WARNING: A program using the critical section has no way for direct callers that hold
+ * the HANDLE returned by _OOHG_GlobalMutex() to correctly synchronize with it, because
+ * Windows mutex handles and critical sections are independent synchronization objects.
+ * Use TApplication:GlobalMutex(.T.) to make the library and TApplication MutexLock/
+ * MutexUnlock methods use the mutex returned by _OOHG_GlobalMutex().
+ */
 void             _OOHG_GlobalMutexLock( void );
 void             _OOHG_GlobalMutexUnlock( void );
 HBITMAP          _OOHG_ScaleImage( HWND, HBITMAP, LONG, LONG, BOOL, LONG, BOOL, int, int );
