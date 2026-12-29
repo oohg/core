@@ -14,6 +14,17 @@
  * Use #nnn-PRG to refer to a pull request.
  */
  
+2026-12-29 17:09 UTC+0000 Fernando Yurisich <fyurisich@oohg.org>
+  * core\include\oohg.h
+  * core\source\h_application.prg
+    ! Restore mutex locking by default for compatibility with code using
+      the handle returned by _OOHG_GlobalMutex().
+    + App:GlobalMutex(.F.) selects critical-section locking; .T. selects
+      mutex locking. Mode changes are rejected while the lock is held.
+    ; In critical-section mode, the mutex handle cannot synchronize with
+      the library lock.
+  #1-PRG
+
 2026-12-11 19:21 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\source\BuildLib.bat
     ! HM3264 build fails.
