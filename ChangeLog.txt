@@ -50,7 +50,7 @@
 
 2026-12-28 19:21 UTC-0300 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
   * core\source\h_combo.prg
-    + Added METHOD aItems to TCombo to get or set COMBOBOX items.
+    + Added method aItems to TCombo to get or set COMBOBOX items.
   ; Commit b2737a7.
   #690-PRG
 
