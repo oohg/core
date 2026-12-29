@@ -216,7 +216,7 @@
 
 2026-12-11 11:55 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
   * core\ChangeLog.txt
-    * Update the changelog.
+    * Update content.
   ; Commit ab14588.
 
 2026-12-10 11:03 UTC-0300 Miguel Ingles <miguelsuizowin@gmail.com>
