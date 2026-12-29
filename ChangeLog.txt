@@ -28,6 +28,7 @@
 2026-12-29 00:53 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   + core\.github\workflows\check-pr-summary.yml
     + Add a workflow to check that pull requests add lines to ChangeLog.txt.
+    ; The original PR failed the check because it did not include this entry.
   ; Commit eda823a.
   #693-PRG
 
