@@ -68,7 +68,7 @@
 
 CLASS TGrid FROM TControl
 
-   DATA ActiveTGridCtrl           INIT NIL
+   DATA ActiveTGridCtrl           INIT Nil
    DATA aEditControls             INIT Nil
    DATA aEditKeys                 INIT Nil
    DATA aHeadClick                INIT {}
