@@ -220,6 +220,7 @@ CLASS TApplication
    METHOD HelpButton              SETGET
    METHOD HotKeySet
    METHOD hWnd
+   METHOD GlobalMutex
    METHOD MainClientHeight        SETGET
    METHOD MainClientWidth         SETGET
    METHOD MainName
@@ -2644,20 +2645,32 @@ STATIC FUNCTION GetCommandLineArgs
 #include "oohg.h"
 
 /*
- * The global lock is a critical section instead of a mutex.
- * Under Wine every WaitForSingleObject/ReleaseMutex on a mutex goes to the wineserver
- * (about 20 microseconds per pair, 0.9 under Windows) and OOHG takes the lock several
- * times for every message (window procedures, object lookups), so most of the time of a
- * GRID repaint was spent there. A critical section doesn't leave the process.
- * Same behavior as the mutex: it's recursive, it does nothing before CreateGlobalMutex or
- * after DeleteGlobalMutex, and unlocking it without owning it does nothing (ReleaseMutex fails).
- * The library and the MutexLock/MutexUnlock methods use _OOHG_GlobalMutexLock() and
- * _OOHG_GlobalMutexUnlock(). The global mutex is still created, and _OOHG_GlobalMutex() still
- * returns it, for code outside the library that uses it with WaitForSingleObject and ReleaseMutex.
+ * The global lock can use either a critical section or a mutex. Mutex locking is the default
+ * to preserve compatibility with older applications that coordinate through _OOHG_GlobalMutex().
+ * Critical-section locking can be selected for better performance when external callers do not
+ * need to synchronize through that mutex handle. Under Wine, WaitForSingleObject/ReleaseMutex
+ * calls on a mutex go through the wineserver, while a critical section stays in-process. OOHG
+ * takes this lock several times for each message, so critical-section mode can improve repaint
+ * performance.
+ *
+ * The library and TApplication's MutexLock/MutexUnlock methods use the selected mode through
+ * _OOHG_GlobalMutexLock() and _OOHG_GlobalMutexUnlock(). The mutex is always created, and
+ * _OOHG_GlobalMutex() returns its handle for external code. Both modes are recursive and
+ * inactive before CreateGlobalMutex or after DeleteGlobalMutex. Unlocking without ownership is
+ * ignored (ReleaseMutex fails in mutex mode; critical-section mode checks the owning thread).
+ * Unlike a mutex, a critical section is not released if its owning thread terminates.
+ *
+ * App:GlobalMutex(.F.) selects critical-section locking for the library and TApplication's
+ * MutexLock/MutexUnlock methods. App:GlobalMutex(.T.) selects mutex locking.
+ * In critical-section mode, direct callers that hold hGlobalMutex cannot synchronize with the
+ * library lock: Windows mutex handles and critical sections are independent synchronization
+ * objects.
  */
 static HANDLE hGlobalMutex = NULL;
 static CRITICAL_SECTION s_csGlobal;
 static BOOL s_bGlobal = FALSE;
+static BOOL s_bUseMutex = TRUE;
+static LONG s_nLockCount = 0;
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 HB_FUNC_STATIC( TAPPLICATION_CREATEGLOBALMUTEX )
@@ -2677,18 +2690,44 @@ HB_FUNC_STATIC( TAPPLICATION_CREATEGLOBALMUTEX )
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 void _OOHG_GlobalMutexLock( void )
 {
-   if( s_bGlobal )
+   if( s_bUseMutex )
+   {
+      if( hGlobalMutex )
+      {
+         DWORD dwResult = WaitForSingleObject( hGlobalMutex, INFINITE );
+         if( dwResult == WAIT_OBJECT_0 || dwResult == WAIT_ABANDONED )
+         {
+            InterlockedIncrement( &s_nLockCount );
+         }
+      }
+   }
+   else if( s_bGlobal )
    {
       EnterCriticalSection( &s_csGlobal );
+      InterlockedIncrement( &s_nLockCount );
    }
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 void _OOHG_GlobalMutexUnlock( void )
 {
-   if( s_bGlobal && s_csGlobal.RecursionCount > 0 && (DWORD) (HB_PTRUINT) s_csGlobal.OwningThread == GetCurrentThreadId() )
+   if( s_bUseMutex )
+   {
+      if( hGlobalMutex )
+      {
+         if( ReleaseMutex( hGlobalMutex ) && InterlockedCompareExchange( &s_nLockCount, 0, 0 ) > 0 )
+         {
+            InterlockedDecrement( &s_nLockCount );
+         }
+      }
+   }
+   else if( s_bGlobal && s_csGlobal.RecursionCount > 0 && (DWORD) (HB_PTRUINT) s_csGlobal.OwningThread == GetCurrentThreadId() )
    {
       LeaveCriticalSection( &s_csGlobal );
+      if( InterlockedCompareExchange( &s_nLockCount, 0, 0 ) > 0 )
+      {
+         InterlockedDecrement( &s_nLockCount );
+      }
    }
 }
 
@@ -2696,6 +2735,36 @@ void _OOHG_GlobalMutexUnlock( void )
 HANDLE _OOHG_GlobalMutex( void )
 {
    return hGlobalMutex;
+}
+
+/*--------------------------------------------------------------------------------------------------------------------------------*/
+HB_FUNC_STATIC( TAPPLICATION_GLOBALMUTEX )
+{
+   if( HB_ISLOG( 1 ) )
+   {
+      BOOL bNewValue = hb_parl( 1 );
+      BOOL bCanSwitch = InterlockedCompareExchange( &s_nLockCount, 0, 0 ) == 0;
+      if( bCanSwitch && bNewValue != s_bUseMutex && s_bUseMutex && hGlobalMutex )
+      {
+         if( bNewValue == FALSE )
+         {
+            DWORD dwResult = WaitForSingleObject( hGlobalMutex, 0 );
+            if( dwResult == WAIT_OBJECT_0 )
+            {
+               ReleaseMutex( hGlobalMutex );
+            }
+            else
+            {
+               bCanSwitch = FALSE;
+            }
+         }
+      }
+      if( bCanSwitch && bNewValue != s_bUseMutex )
+      {
+         s_bUseMutex = bNewValue;
+      }
+   }
+   hb_retl( s_bUseMutex );
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
