@@ -776,8 +776,8 @@
 
 2023-04-22 10:40 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\include\i_menu.ch
-    * Replace normal stringify result marker
-      with smart result marker in RELEASE clause.
+    * Replace normal stringify result marker with
+      smart result marker in RELEASE clause.
 
 2023-04-19 18:10 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\source\h_menu.prg
