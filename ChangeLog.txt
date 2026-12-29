@@ -14,6 +14,18 @@
  * Use #nnn-PRG to refer to a pull request.
  */
  
+2026-12-29 00:53 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
+  + core\.github\workflows\check-pr-summary.yml
+    + Add a workflow to check that pull requests add lines to ChangeLog.txt.
+  ; Commit eda823a.
+  #693-PRG
+
+2026-12-29 00:49 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
+  * core\ChangeLog.txt
+    + Document the COMBOBOX aItems and DeleteAllItems changes.
+  ; Commit 949a5b4.
+  #694-PRG
+
 2026-12-28 19:21 UTC-0300 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
   * core\source\h_combo.prg
     + Added METHOD aItems to TCombo to get or set COMBOBOX items.
@@ -28,6 +40,12 @@
   ; Commit 35dc17b.
   #691-PRG
   
+2026-12-28 16:04 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
+  * core\ChangeLog.txt
+    + Document missing December 2026 commit history.
+  ; Commit ece3cec.
+  #692-PRG
+
 2026-12-22 15:39 UTC-0300 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
   * core\include\oohg.h
   * core\source\h_application.prg
