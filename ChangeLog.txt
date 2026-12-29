@@ -131,7 +131,7 @@
   * core\*.bat
   * core\resources\*.bat
   * core\source\*.bat
-    * Normalize batch-file copyright comments.
+    * Normalize copyright comments.
   ; Commit e1cfd4e.
 
 2026-12-16 07:46 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
