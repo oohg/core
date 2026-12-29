@@ -124,7 +124,7 @@
   * core\compile_bcc.bat
   * core\source\common_make.bat
   * core\source\makelib*.bat
-    * Use the contributor name in copyright notices.
+    * Use the contributor's name in copyright notices.
   ; Commit cdcf6c2.
 
 2026-12-16 07:46 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
