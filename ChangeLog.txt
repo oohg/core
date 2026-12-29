@@ -148,7 +148,7 @@
   * core\source\*.c
   * core\resources\*.bat
   * core\oohg_license_template.txt
-    * Update copyright years to 2026.
+    * Update copyright year to 2026.
   ; Commit 82c618c.
 
 2026-12-15 01:47 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
