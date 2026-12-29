@@ -1,0 +1,28 @@
+name: Check PR Summary File
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  check-summary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Required to compare against the base branch
+
+      - name: Verify summary file was updated
+        run: |
+          TARGET_FILE="ChangeLog.txt"
+
+          # Check if the file has added lines in the PR diff
+          ADDED_LINES=$(git diff origin/${{ github.base_ref }}...HEAD -- "$TARGET_FILE" | grep '^+' | grep -v '^+++' | wc -l)
+
+          if [ "$ADDED_LINES" -eq 0 ]; then
+            echo "❌ Error: You must add a short summary of your PR to $TARGET_FILE."
+            exit 1
+          else
+            echo "✅ Success: $TARGET_FILE was updated with $ADDED_LINES new line(s)."
+          fi
