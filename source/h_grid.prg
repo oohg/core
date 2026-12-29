@@ -101,10 +101,10 @@ CLASS TGrid FROM TControl
    DATA bCompareItems             INIT Nil
    DATA bDelWhen                  INIT Nil
    DATA bEditCellValue            INIT Nil
-   DATA bEditKeysFun              INIT NIL
+   DATA bEditKeysFun              INIT Nil
    DATA bHeadRClick               INIT Nil
    DATA bOnEnter                  INIT Nil
-   DATA bOnScroll                 INIT NIL
+   DATA bOnScroll                 INIT Nil
    DATA bPosition                 INIT 0
    DATA cEditKey                  INIT "F2"
    DATA ClickOnCheckbox           INIT .T.
