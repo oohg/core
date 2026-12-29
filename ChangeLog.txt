@@ -14,6 +14,16 @@
  * Use #nnn-PRG to refer to a pull request.
  */
  
+2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\source\h_grid.prg
+    % GRID: custom draw no longer asks the listview for the text of every
+      subitem, so ON QUERYDATA of a VIRTUAL grid runs once per cell on each
+      paint instead of twice. The subitem image is asked only when the grid
+      has an image list, and only once per cell.
+    % GRID with MARKROW: changing the marked cell repaints only the current
+      row (new method MarkRowRedraw).
+  #681-PRG
+
 2026-12-29 00:53 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   + core\.github\workflows\check-pr-summary.yml
     + Add a workflow to check that pull requests add lines to ChangeLog.txt.
