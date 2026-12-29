@@ -17,8 +17,8 @@
 2026-12-29 17:09 UTC+0000 Fernando Yurisich <fyurisich@oohg.org>
   * core\include\oohg.h
   * core\source\h_application.prg
-    ! Restore mutex locking by default for compatibility with code using
-      the handle returned by _OOHG_GlobalMutex().
+    * Restore mutex-based locking as the default option to ensure 
+      backward compatibility.
     + App:GlobalMutex(.F.) selects critical-section locking; .T. selects
       mutex locking. Mode changes are rejected while the lock is held.
     ; In critical-section mode, the mutex handle cannot synchronize with
