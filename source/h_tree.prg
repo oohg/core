@@ -2289,12 +2289,12 @@ static WNDPROC _OOHG_TTree_lpfnOldWndProc( LONG_PTR lp )
 {
    static LONG_PTR lpfnOldWndProc = 0;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( ! lpfnOldWndProc )
    {
       lpfnOldWndProc = lp;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return (WNDPROC) lpfnOldWndProc;
 }
@@ -3530,12 +3530,12 @@ static WNDPROC _OOHG_TEditTree_lpfnOldWndProc( LONG_PTR lp )
 {
    static LONG_PTR lpfnOldWndProcTE = 0;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( ! lpfnOldWndProcTE )
    {
       lpfnOldWndProcTE = lp;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return (WNDPROC) lpfnOldWndProcTE;
 }

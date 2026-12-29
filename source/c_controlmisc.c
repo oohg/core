@@ -788,8 +788,8 @@ int _OOHG_SearchControlHandleInArray( HWND hWnd )
 {
 /*
  * This function must be called enclosed between
- * WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
- * and ReleaseMutex( _OOHG_GlobalMutex() ); calls.
+ * _OOHG_GlobalMutexLock();
+ * and _OOHG_GlobalMutexUnlock(); calls.
  * See GetControlObjectByHandle() and _OOHG_GetExistingObject().
  */
    ULONG ulCount, ulPos = 0;
@@ -823,7 +823,7 @@ PHB_ITEM GetControlObjectByHandle( HWND hWnd, BOOL bMutex )
    ULONG ulPos;
 
    if( bMutex )
-      WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+      _OOHG_GlobalMutexLock();
 
    ulPos = _OOHG_SearchControlHandleInArray( hWnd );
    if( ulPos )
@@ -839,7 +839,7 @@ PHB_ITEM GetControlObjectByHandle( HWND hWnd, BOOL bMutex )
    }
 
    if( bMutex )
-      ReleaseMutex( _OOHG_GlobalMutex() );
+      _OOHG_GlobalMutexUnlock();
 
    return pControl;
 }
@@ -860,7 +860,7 @@ PHB_ITEM GetControlObjectById( long lId, HWND hWnd )
    PHB_ITEM pControl;
    ULONG ulCount;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( ! _ooHG_Symbol_TControl )
    {
       hb_vmPushSymbol( hb_dynsymSymbol( hb_dynsymFind( "_OOHG_INIT_C_VARS_CONTROLS" ) ) );
@@ -894,7 +894,7 @@ PHB_ITEM GetControlObjectById( long lId, HWND hWnd )
       hb_vmDo( 0 );
       pControl = hb_param( -1, HB_IT_ANY );
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return pControl;
 }

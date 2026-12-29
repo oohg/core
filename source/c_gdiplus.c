@@ -268,7 +268,7 @@ static void hb_retgPlusImage( gPlusImagePtr image )
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 BOOL InitDeinitGdiPlus( BOOL OnOff )
 {
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
 
    if( ! OnOff )
    {
@@ -292,19 +292,19 @@ BOOL InitDeinitGdiPlus( BOOL OnOff )
       GdiPlusToken  = 0;
       GdiPlusHandle = NULL;
 
-      ReleaseMutex( _OOHG_GlobalMutex() );
+      _OOHG_GlobalMutexUnlock();
       return TRUE;
    }
 
    if( GDIP_InitOK )
    {
-      ReleaseMutex( _OOHG_GlobalMutex() );
+      _OOHG_GlobalMutexUnlock();
       return TRUE;
    }
 
    if( ! LoadGdiPlusDll() )
    {
-      ReleaseMutex( _OOHG_GlobalMutex() );
+      _OOHG_GlobalMutexUnlock();
       return FALSE;
    }
 
@@ -318,13 +318,13 @@ BOOL InitDeinitGdiPlus( BOOL OnOff )
       FreeLibrary( GdiPlusHandle );
       GdiPlusHandle = NULL;
 
-      ReleaseMutex( _OOHG_GlobalMutex() );
+      _OOHG_GlobalMutexUnlock();
       return FALSE;
    }
 
    GDIP_InitOK = TRUE;
 
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
    return TRUE;
 }
 
@@ -939,9 +939,9 @@ BOOL GDIP_IsInit( void )
 {
    BOOL bRet;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    bRet = GDIP_InitOK;
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
    return bRet;
 }
 

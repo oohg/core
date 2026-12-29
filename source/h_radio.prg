@@ -949,12 +949,12 @@ static WNDPROC _OOHG_TRadioGroup_lpfnOldWndProc( LONG_PTR lp )
 {
    static LONG_PTR lpfnOldWndProcA = 0;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( ! lpfnOldWndProcA )
    {
       lpfnOldWndProcA = lp;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return (WNDPROC) lpfnOldWndProcA;
 }
@@ -991,12 +991,12 @@ static WNDPROC _OOHG_TRadioButton_lpfnOldWndProc( LONG_PTR lp )
 {
    static LONG_PTR lpfnOldWndProcB = 0;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( ! lpfnOldWndProcB )
    {
       lpfnOldWndProcB = lp;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return (WNDPROC) lpfnOldWndProcB;
 }

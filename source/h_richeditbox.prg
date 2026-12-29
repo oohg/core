@@ -371,12 +371,12 @@ static WNDPROC _OOHG_TEditRich_lpfnOldWndProc( LONG_PTR lp )
 {
    static LONG_PTR lpfnOldWndProc = 0;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( ! lpfnOldWndProc )
    {
       lpfnOldWndProc = lp;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return (WNDPROC) lpfnOldWndProc;
 }
@@ -393,7 +393,7 @@ static HMODULE hDllRichEdit41 = NULL;
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 void _RichEdit_DeInit( void )
 {
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( hDllRichEdit41 )
    {
       FreeLibrary( hDllRichEdit41 );
@@ -404,7 +404,7 @@ void _RichEdit_DeInit( void )
       FreeLibrary( hDllRichEdit30 );
       hDllRichEdit30 = NULL;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
@@ -432,13 +432,13 @@ ENM_LINK
       }
       else
       {
-         WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+         _OOHG_GlobalMutexLock();
          hDllRichEdit30 = LoadLibrary( "RICHED20.DLL" );
          if( hDllRichEdit30 != NULL )
          {
             classname = RICHEDIT_CLASS;
          }
-         ReleaseMutex( _OOHG_GlobalMutex() );
+         _OOHG_GlobalMutexUnlock();
       }
    }
    else
@@ -450,7 +450,7 @@ ENM_LINK
       }
       else
       {
-         WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+         _OOHG_GlobalMutexLock();
          hDllRichEdit41 = LoadLibrary( "MSFTEDIT.DLL" );
          if( hDllRichEdit41 != NULL )
          {
@@ -472,7 +472,7 @@ ENM_LINK
                }
             }
          }
-         ReleaseMutex( _OOHG_GlobalMutex() );
+         _OOHG_GlobalMutexUnlock();
       }
    }
 

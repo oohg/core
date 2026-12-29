@@ -1058,13 +1058,13 @@ static HMODULE hDllShlWAPI = NULL;
 
 void _ShlWAPI_DeInit( void )
 {
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( hDllShlWAPI )
    {
       FreeLibrary( hDllShlWAPI );
       hDllShlWAPI = NULL;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 }
 
 typedef BOOL ( WINAPI * CALL_PATHCOMPACTPATHEXA )( LPTSTR pszOut, LPTSTR pszSrc, int cchMax, DWORD dwFlags );
@@ -1075,7 +1075,7 @@ HB_FUNC( GETCOMPACTPATH )
 {
    BOOL bRet = FALSE;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( hDllShlWAPI == NULL )
    {
       hDllShlWAPI = LoadLibrary( "SHLWAPI.DLL" );
@@ -1091,7 +1091,7 @@ HB_FUNC( GETCOMPACTPATH )
          bRet = fPathCompactPathExA( (LPTSTR) HB_UNCONST( hb_parc( 1 ) ), (LPTSTR) HB_UNCONST( hb_parc( 2 ) ), (int) hb_parni( 3 ), ( DWORD ) hb_parnl( 4 ) );
       }
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    hb_retl( bRet ) ;
 }
@@ -1140,7 +1140,7 @@ HRESULT WINAPI win_StrRetToBuf( STRRET *pstr, LPCITEMIDLIST pidl, LPTSTR pszBuf,
 {
    HRESULT hRet = ( HRESULT ) -1;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( hDllShlWAPI == NULL )
    {
    hDllShlWAPI = LoadLibrary( "SHLWAPI.DLL" );
@@ -1156,7 +1156,7 @@ HRESULT WINAPI win_StrRetToBuf( STRRET *pstr, LPCITEMIDLIST pidl, LPTSTR pszBuf,
          hRet = ( fStrRetToBufA ) ( pstr, pidl, pszBuf, cchBuf );
       }
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return hRet;
 }
@@ -1496,13 +1496,13 @@ static HMODULE hDllProcess = NULL;
 
 void _ProcessLib_DeInit( void )
 {
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( hDllProcess )
    {
       FreeLibrary( hDllProcess );
       hDllProcess = NULL;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 }
 
 #ifndef PROCESS_QUERY_LIMITED_INFORMATION
@@ -1519,7 +1519,7 @@ HB_FUNC( EMPTYWORKINGSET )          /* FUNCTION EmptyWorkingSet( [ ProcessID ] )
     * It removes as many pages as possible from the process working set (clean the working set memory).
     * This operation is useful primarily for testing and tuning.
     */
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( fEmptyWorkingSet == NULL )
    {
       if( hDllProcess == NULL )
@@ -1539,7 +1539,7 @@ HB_FUNC( EMPTYWORKINGSET )          /* FUNCTION EmptyWorkingSet( [ ProcessID ] )
    {
       fEmptyWorkingSet = (CALL_EMPTYWORKINGSET) _OOHG_GetProcAddress( hDllProcess, "EmptyWorkingSet" );
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    if( fEmptyWorkingSet == NULL )
    {
@@ -1566,13 +1566,13 @@ static HMODULE hDllUser32 = NULL;
 
 void _User32_DeInit( void )
 {
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( hDllUser32 )
    {
       FreeLibrary( hDllUser32 );
       hDllUser32 = NULL;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 }
 
 typedef BOOL ( WINAPI * CALL_CHANGEWINDOWMESSAGEFILTER )( UINT message, DWORD dwFlag );
@@ -1582,7 +1582,7 @@ BOOL _OOHG_ChangeWindowMessageFilter( UINT message, DWORD dwFlag )
 {
    BOOL bRet = FALSE;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( hDllUser32 == NULL )
    {
       hDllUser32 = LoadLibrary( "USER32.DLL" );
@@ -1595,7 +1595,7 @@ BOOL _OOHG_ChangeWindowMessageFilter( UINT message, DWORD dwFlag )
    {
       bRet = fChangeWindowMessageFilter( message, dwFlag );
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return bRet;
 }
@@ -1607,7 +1607,7 @@ int WINAPI MessageBoxTimeout( HWND hWnd, LPCSTR lpText, LPCSTR lpCaption, UINT u
 {
    int iRet;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( hDllUser32 == NULL )
    {
       hDllUser32 = LoadLibrary( "USER32.DLL" );
@@ -1624,7 +1624,7 @@ int WINAPI MessageBoxTimeout( HWND hWnd, LPCSTR lpText, LPCSTR lpCaption, UINT u
    {
       iRet = fMessageBoxTimeout( hWnd, lpText, lpCaption, uType, wLanguageId, dwMilliseconds );
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return iRet;
 }
@@ -1665,7 +1665,7 @@ HB_FUNC( SETLAYEREDWINDOWATTRIBUTES )          /* FUNCTION SetLayeredWindowAttri
 #else
    BOOL bRet;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( hDllUser32 == NULL )
    {
       hDllUser32 = LoadLibrary( "USER32.DLL" );
@@ -1690,7 +1690,7 @@ HB_FUNC( SETLAYEREDWINDOWATTRIBUTES )          /* FUNCTION SetLayeredWindowAttri
          bRet = ( fSetLayeredWindowAttributes )( hWnd, crKey, bAlpha, dwFlags );
       }
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    hb_retl( bRet );
 #endif
@@ -1701,13 +1701,13 @@ static HMODULE hDllComctl32 = NULL;
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 void _ComCtl32_DeInit( void )
 {
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( hDllComctl32 )
    {
       FreeLibrary( hDllComctl32 );
       hDllComctl32 = NULL;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 }
 
 typedef HRESULT ( WINAPI * CALL_DLLGETVERSION )( DLLVERSIONINFO * );
@@ -1720,7 +1720,7 @@ HB_FUNC( GETCOMCTL32VERSION )          /* FUNCTION GetComCtl32Version() -> nVers
    int iResult = 0;
    DLLVERSIONINFO dll;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( hDllComctl32 == NULL )
    {
       hDllComctl32 = LoadLibrary( "COMCTL32.DLL" );
@@ -1741,7 +1741,7 @@ HB_FUNC( GETCOMCTL32VERSION )          /* FUNCTION GetComCtl32Version() -> nVers
          }
       }
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    hb_retni( iResult );
 }
@@ -1783,7 +1783,7 @@ HMODULE _UxTheme_Init( void )
 {
    HMODULE hUxTheme;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( ! hDllUxTheme )
    {
       hDllUxTheme = LoadLibrary( "UXTHEME.DLL" );
@@ -1840,7 +1840,7 @@ HMODULE _UxTheme_Init( void )
       }
    }
    hUxTheme = hDllUxTheme;
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
   return hUxTheme;
 }
@@ -1932,7 +1932,7 @@ BOOL ProcIsThemeActive( void )
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 void _UxTheme_DeInit( void )
 {
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( hDllUxTheme )
    {
       FreeLibrary( hDllUxTheme );
@@ -1953,7 +1953,7 @@ void _UxTheme_DeInit( void )
       pProcSetWindowTheme = NULL;
       pProcIsThemeActive = NULL;
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
@@ -2345,7 +2345,7 @@ HRESULT WINAPI win_SHGetKnownFolderPath( REFKNOWNFOLDERID rfid, DWORD dwFlags, H
    HMODULE hLib;
    HRESULT res;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( SHGetKnownFolderPath == NULL )
    {
       hLib = LoadLibrary( "Shell32.dll" );
@@ -2359,7 +2359,7 @@ HRESULT WINAPI win_SHGetKnownFolderPath( REFKNOWNFOLDERID rfid, DWORD dwFlags, H
    {
       res = SHGetKnownFolderPath( rfid, dwFlags, hToken, ppath );
    }
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
    return( res );
 }
 

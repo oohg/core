@@ -116,7 +116,7 @@ HINSTANCE _OOHG_LoadDLL( const char *DllName )
    static int RegUnload = 0;
    HINSTANCE ret;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    if( ! RegUnload )
    {
       RegUnload = ! atexit( _OOHG_UnloadDll );
@@ -128,7 +128,7 @@ HINSTANCE _OOHG_LoadDLL( const char *DllName )
       FreeLibrary( _OOHG_DllStore[ DllCnt ] );
    }
    ret = _OOHG_DllStore[ DllCnt ] = LoadLibrary( DllName );
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
    return ret;
 }
 

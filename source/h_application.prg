@@ -2643,7 +2643,21 @@ STATIC FUNCTION GetCommandLineArgs
 
 #include "oohg.h"
 
+/*
+ * The global lock is a critical section instead of a mutex.
+ * Under Wine every WaitForSingleObject/ReleaseMutex on a mutex goes to the wineserver
+ * (about 20 microseconds per pair, 0.9 under Windows) and OOHG takes the lock several
+ * times for every message (window procedures, object lookups), so most of the time of a
+ * GRID repaint was spent there. A critical section doesn't leave the process.
+ * Same behavior as the mutex: it's recursive, it does nothing before CreateGlobalMutex or
+ * after DeleteGlobalMutex, and unlocking it without owning it does nothing (ReleaseMutex fails).
+ * The library and the MutexLock/MutexUnlock methods use _OOHG_GlobalMutexLock() and
+ * _OOHG_GlobalMutexUnlock(). The global mutex is still created, and _OOHG_GlobalMutex() still
+ * returns it, for code outside the library that uses it with WaitForSingleObject and ReleaseMutex.
+ */
 static HANDLE hGlobalMutex = NULL;
+static CRITICAL_SECTION s_csGlobal;
+static BOOL s_bGlobal = FALSE;
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 HB_FUNC_STATIC( TAPPLICATION_CREATEGLOBALMUTEX )
@@ -2652,7 +2666,30 @@ HB_FUNC_STATIC( TAPPLICATION_CREATEGLOBALMUTEX )
    {
       hGlobalMutex = CreateMutex( NULL, FALSE, NULL );
    }
+   if( ! s_bGlobal )
+   {
+      InitializeCriticalSection( &s_csGlobal );
+      s_bGlobal = TRUE;
+   }
    hb_retl( hGlobalMutex != NULL );
+}
+
+/*--------------------------------------------------------------------------------------------------------------------------------*/
+void _OOHG_GlobalMutexLock( void )
+{
+   if( s_bGlobal )
+   {
+      EnterCriticalSection( &s_csGlobal );
+   }
+}
+
+/*--------------------------------------------------------------------------------------------------------------------------------*/
+void _OOHG_GlobalMutexUnlock( void )
+{
+   if( s_bGlobal && s_csGlobal.RecursionCount > 0 && (DWORD) (HB_PTRUINT) s_csGlobal.OwningThread == GetCurrentThreadId() )
+   {
+      LeaveCriticalSection( &s_csGlobal );
+   }
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
@@ -2664,18 +2701,23 @@ HANDLE _OOHG_GlobalMutex( void )
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 HB_FUNC_STATIC( TAPPLICATION_MUTEXLOCK )
 {
-   WaitForSingleObject( hGlobalMutex, INFINITE );
+   _OOHG_GlobalMutexLock();
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 HB_FUNC_STATIC( TAPPLICATION_MUTEXUNLOCK )
 {
-   ReleaseMutex( hGlobalMutex );
+   _OOHG_GlobalMutexUnlock();
 }
 
 /*--------------------------------------------------------------------------------------------------------------------------------*/
 HB_FUNC_STATIC( TAPPLICATION_DELETEGLOBALMUTEX )
 {
+   if( s_bGlobal )
+   {
+      s_bGlobal = FALSE;
+      DeleteCriticalSection( &s_csGlobal );
+   }
    if( hGlobalMutex )
    {
       CloseHandle( hGlobalMutex );

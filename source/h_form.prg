@@ -3328,8 +3328,8 @@ int _OOHG_SearchFormHandleInArray( HWND hWnd )
 {
 /*
  * This function must be called enclosed between
- * WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
- * and ReleaseMutex( _OOHG_GlobalMutex() ); calls.
+ * _OOHG_GlobalMutexLock();
+ * and _OOHG_GlobalMutexUnlock(); calls.
  * See GetFormObjectByHandle() and _OOHG_GetExistingObject().
  */
    ULONG ulCount, ulPos = 0;
@@ -3363,7 +3363,7 @@ PHB_ITEM GetFormObjectByHandle( HWND hWnd, BOOL bMutex )
    ULONG ulPos;
 
    if( bMutex )
-      WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+      _OOHG_GlobalMutexLock();
 
    ulPos = _OOHG_SearchFormHandleInArray( hWnd );
    if( ulPos )
@@ -3379,7 +3379,7 @@ PHB_ITEM GetFormObjectByHandle( HWND hWnd, BOOL bMutex )
    }
 
    if( bMutex )
-      ReleaseMutex( _OOHG_GlobalMutex() );
+      _OOHG_GlobalMutexUnlock();
 
    return pForm;
 }
@@ -3403,12 +3403,12 @@ LRESULT APIENTRY _OOHG_WndProc( PHB_ITEM pSelf, HWND hWnd, UINT uiMsg, WPARAM wP
    static int iNest = 0;
    int iCallLevel, iNestLevel;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    iNest++;
    iNestLevel = iNest;
    iCall++;
    iCallLevel = iCall;
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    _OOHG_Send( pSelf, s_OverWndProc );
    hb_vmSend( 0 );
@@ -3456,9 +3456,9 @@ LRESULT APIENTRY _OOHG_WndProc( PHB_ITEM pSelf, HWND hWnd, UINT uiMsg, WPARAM wP
       iReturn = CallWindowProc( lpfnOldWndProc, hWnd, uiMsg, wParam, lParam );
    }
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
    iNest--;
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
    return iReturn;
 }
 

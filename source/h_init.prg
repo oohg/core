@@ -3012,12 +3012,12 @@ HB_FUNC( INITMESSAGES_C_SIDE )          /* FUNCTION InitMessages_C_Side() -> NIL
 
    if( ! init )
    {
-      WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+      _OOHG_GlobalMutexLock();
 
       _OOHG_Messages = hb_itemNew( NULL );
       hb_itemCopy( _OOHG_Messages, hb_param( 1, HB_IT_ARRAY ) );
 
-      ReleaseMutex( _OOHG_GlobalMutex() );
+      _OOHG_GlobalMutexUnlock();
    }
 }
 
@@ -3026,7 +3026,7 @@ char * _OOHG_Msg( UINT iTable, UINT iItem, UINT iSubItem )
 {
    char * pMsg = NULL;
 
-   WaitForSingleObject( _OOHG_GlobalMutex(), INFINITE );
+   _OOHG_GlobalMutexLock();
 
    if( iTable >= 1 &&
        iTable <= hb_arrayLen( _OOHG_Messages ) )
@@ -3049,7 +3049,7 @@ char * _OOHG_Msg( UINT iTable, UINT iItem, UINT iSubItem )
       }
    }
 
-   ReleaseMutex( _OOHG_GlobalMutex() );
+   _OOHG_GlobalMutexUnlock();
 
    return pMsg;
 }

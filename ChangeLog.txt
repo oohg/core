@@ -14,6 +14,356 @@
  * Use #nnn-PRG to refer to a pull request.
  */
  
+2026-12-29 00:53 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
+  + core\.github\workflows\check-pr-summary.yml
+    + Add a workflow to check that pull requests add lines to ChangeLog.txt.
+  ; Commit eda823a.
+  #693-PRG
+
+2026-12-29 00:49 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
+  * core\ChangeLog.txt
+    + Document the COMBOBOX aItems and DeleteAllItems changes.
+  ; Commit 949a5b4.
+  #694-PRG
+
+2026-12-28 19:21 UTC-0300 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\source\h_combo.prg
+    + Added METHOD aItems to TCombo to get or set COMBOBOX items.
+  ; Commit b2737a7.
+  #690-PRG
+
+2026-12-28 16:47 UTC-0300 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\source\h_combo.prg
+    ! DeleteAllItems also clears the internal item and value lists, so
+      removed items are not restored by AddItem or Refresh.
+    * Value and ItemBySource retain their previous reset behavior.
+  ; Commit 35dc17b.
+  #691-PRG
+  
+2026-12-28 16:04 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
+  * core\ChangeLog.txt
+    + Document missing December 2026 commit history.
+  ; Commit ece3cec.
+  #692-PRG
+
+2026-12-22 15:39 UTC-0300 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\include\oohg.h
+  * core\source\h_application.prg
+  * core\source\*.prg
+  * core\source\*.c
+    % Use a critical section for internal global locking, especially to
+      reduce Wine overhead. Retain the global mutex for external callers;
+      the internal lock and the retained mutex are separate.
+  ; Commit 3418fed.
+  #682-PRG
+
+2026-12-22 11:13 UTC-0300 Fernando Yurisich & Copilot <fyurisich@oohg.org>
+  * core\.github\workflows\build-harbour-3.2.0-x64.yml
+    + Package Harbour, MinGW and OOHG for local builds, and provide a
+      sources-only ZIP. Smoke-test the extracted package.
+  ; Commit 152e6f8.
+  #689-PRG
+
+2026-12-16 18:43 UTC-0300 Fernando Yurisich & Copilot <fyurisich@oohg.org>
+  * core\buildapp.bat
+    * Expand copyright attribution.
+  ; Commit 1a4f0b3.
+  #675-PRG
+
+2026-12-16 18:43 UTC-0300 Fernando Yurisich & Copilot <fyurisich@oohg.org>
+  * core\source\BuildLib.bat
+    * Expand copyright attribution.
+  ; Commit a0c7351.
+  #676-PRG
+
+2026-12-16 17:05 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\.github\workflows\build-harbour-3.2.0-x64.yml
+    * Update GitHub Actions for Node.js 24.
+  ; Commit 12dd705.
+
+2026-12-16 16:47 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\source\c_controlmisc.c
+  * core\source\h_grid.prg
+    * Use empty string initializers.
+  ; Commit cd5cfdd.
+
+2026-12-16 16:46 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\source\h_dll.prg
+    * Avoid incompatible function-pointer casts in DLL calls.
+  ; Commit dfb46c4.
+
+2026-12-16 16:41 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\.github\workflows\build-harbour-3.2.0-x64.yml
+    ! Use the UCRT64 OpenSSL include path.
+  ; Commit 99773b9.
+
+2026-12-16 07:46 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\compile.bat
+  * core\compile_bcc.bat
+  * core\source\common_make.bat
+  * core\source\makelib*.bat
+    * Use the contributor name in copyright notices.
+  ; Commit cdcf6c2.
+
+2026-12-16 07:46 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\*.bat
+  * core\resources\*.bat
+  * core\source\*.bat
+    * Normalize batch-file copyright comments.
+  ; Commit e1cfd4e.
+
+2026-12-16 07:46 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\resources\CompileRes_bcc.bat
+  * core\source\BuildLib*.bat
+  * core\source\makelib*.bat
+    + Add copyright notices to remaining batch files.
+  ; Commit d139a38.
+
+2026-12-16 07:46 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\*.bat
+  * core\include\*.ch
+  * core\source\*.prg
+  * core\source\*.c
+  * core\resources\*.bat
+  * core\oohg_license_template.txt
+    * Update copyright years to 2026.
+  ; Commit 82c618c.
+
+2026-12-15 01:47 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\.github\workflows\build-harbour-3.2.0-x64.yml
+    * Set the curl dependency path in the Windows build.
+  ; Commit acbf2ab.
+
+2026-12-15 01:47 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\.github\workflows\build-harbour-3.2.0-x64.yml
+  * core\oohg.hbc
+  * core\README.md
+    + Support and document static curl linking for Harbour.
+  ; Commit 94c7d12.
+
+2026-12-14 23:09 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\compile_MINGW.BAT
+  * core\oohg.hbc
+    - Remove xhb from the default Harbour link libraries.
+  ; Commit f21205b.
+
+2026-12-14 21:12 UTC+0000 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\.github\workflows\build-harbour-3.2.0-x64.yml
+    * Switch the Harbour build to the UCRT64 toolchain.
+  ; Commit bd9fb17.
+
+2026-12-14 18:06 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\.github\workflows\build-harbour-3.2.0-x64.yml
+    * Reuse the preinstalled MSYS2 in the Harbour build.
+  ; Commit 3ebebee.
+
+2026-12-14 18:06 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\source\h_grid.prg
+    ! Fix grid redraw after scrollbar updates.
+  ; Commit ec2f6cd.
+
+2026-12-12 19:59 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\.github\workflows\build-harbour-3.2.0-x64.yml
+    + Publish Harbour build artifacts in GitHub releases.
+  ; Commit de77952.
+
+2026-12-12 16:11 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  * core\.github\workflows\build-harbour-3.2.0-x64.yml
+    * Build Harbour libraries with Clang64.
+  ; Commit 096249a.
+
+2026-12-12 16:11 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
+  + core\.github\workflows\build-harbour-3.2.0-x64.yml
+    + Add a workflow to build Harbour 3.2.0 x64 libraries.
+  ; Commit 8884bf7.
+
+2026-12-11 19:48 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\source\BuildLib.bat
+    ; Merge main, including the BuildLib goto-label fix.
+  ; Commit 1d5a65a.
+
+2026-12-11 19:48 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\ChangeLog.txt
+    + Document the HM3264 build fix.
+  ; Commit bbeb93e.
+
+2026-12-11 19:21 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
+  * core\source\BuildLib.bat
+    ! Fix the goto label for the HM3264 build. See the existing entry below.
+  ; Commit 0084e02.
+
+2026-12-11 11:55 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\ChangeLog.txt
+    * Update the changelog.
+  ; Commit ab14588.
+
+2026-12-10 11:03 UTC-0300 Miguel Ingles <miguelsuizowin@gmail.com>
+  * core\source\h_tree.prg
+  * core\ChangeLog.txt
+    * Make default selected-node colors readable. See the existing entry below.
+  ; Commit e3d05fc.
+
+2026-12-09 23:33 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\include\i_grid.ch
+    ; Add a blank line for readability.
+  ; Commit c29fe8a.
+
+2026-12-09 23:19 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\source\h_application.prg
+  * core\ChangeLog.txt
+    ! Prevent release of a non-top modal window. See the existing entry below.
+  ; Commit 1b4cedf.
+
+2026-12-09 16:12 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\include\i_windefs.ch
+  * core\source\h_form.prg
+  * core\source\h_grid.prg
+  * core\ChangeLog.txt
+    ; Merge outside-click cancellation of in-place editing.
+  ; Commit bbf96e0.
+
+2026-12-09 15:55 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\include\i_windefs.ch
+  * core\source\h_form.prg
+  * core\source\h_grid.prg
+  * core\ChangeLog.txt
+    ; Merge the 5-clic-fuera branch into miguelsuizowin-5-clic-fuera.
+  ; Commit c4597c7.
+
+2026-12-09 15:34 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\ChangeLog.txt
+    * Use the $Id$ tag instead of the filename.
+  ; Commit 1a72c1b.
+
+2026-12-09 15:25 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\ChangeLog.txt
+    * Restore the file after unsupported characters were introduced.
+  ; Commit a6eda32.
+
+2026-12-09 13:17 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\.gitattributes
+  * core\.gitignore
+  * core\ChangeLog.txt
+  * core\include\i_grid.ch
+    ; Merge the 5-clic-fuera branch into pr/661.
+  ; Commit fd95485.
+
+2026-12-09 13:08 UTC-0300 Miguel Ingles <miguelsuizowin@gmail.com>
+  * core\include\i_menu.ch
+  * core\source\h_menu.prg
+  * core\ChangeLog.txt
+    + Add SET MENU FONT TO and fix context menus under Wine. See the
+      existing menu entry below.
+  ; Commit f602800.
+
+2026-12-09 17:07 UTC+0100 Miguel Ingles <miguelsuizowin@gmail.com>
+  * core\include\i_windefs.ch
+  * core\source\h_form.prg
+  * core\source\h_grid.prg
+  * core\ChangeLog.txt
+    ! Cancel GRID in-place editing when clicking outside the cell. See the
+      existing outside-click entry below.
+  ; Commit 2cdae0b.
+
+2026-12-09 17:07 UTC+0100 Miguel Ingles <miguelsuizowin@gmail.com>
+  * core\include\i_menu.ch
+  * core\source\h_menu.prg
+  * core\ChangeLog.txt
+    + Add SET MENU FONT TO and fix context menus under Wine. See the
+      existing menu entry below.
+  ; Commit 91771b8.
+
+2026-12-09 12:52 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\ChangeLog.txt
+    * Replace the filename with $Id$.
+  ; Commit 1030632.
+
+2026-12-09 11:49 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
+  * core\.gitattributes
+    * Normalize line endings and remove a duplicate line.
+  ; Commit a93675f.
+
+2026-12-08 22:57 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\include\i_grid.ch
+    ; Merge the miguelsuizo-2-markrow branch.
+  ; Commit 76a61d2.
+
+2026-12-08 18:42 UTC-0300 Miguel Ingles <miguelsuizowin@gmail.com>
+  * core\include\i_browse.ch
+  * core\include\i_grid.ch
+  * core\include\i_minigui_compat.ch
+  * core\include\i_xbrowse.ch
+  * core\source\h_grid.prg
+  * core\ChangeLog.txt
+    + Add MULTILINEHEADERS to GRID, BROWSE and XBROWSE. See the existing
+      MULTILINEHEADERS entry below.
+  ; Commit e24b889.
+
+2026-12-08 18:42 UTC-0300 Miguel Ingles <miguelsuizowin@gmail.com>
+  * core\ChangeLog.txt
+    + Add the MARKROW changelog entry. See the existing entry below.
+  ; Commit 49b85a2.
+
+2026-12-08 18:42 UTC-0300 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\ChangeLog.txt
+    + Add the grid selection and BROWSE defaults changelog entry.
+  ; Commit 696a83c.
+
+2026-12-08 16:51 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\ChangeLog.txt
+    - Delete the last entry to fix a PR problem.
+  ; Commit cb3a83b.
+
+2026-12-08 16:47 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\ChangeLog.txt
+    - Delete the last entry to fix a PR problem.
+  ; Commit fce2aad.
+
+2026-12-08 16:35 UTC-0300 Miguel Ingles <miguelsuizowin@gmail.com>
+  * core\include\i_grid.ch
+  * core\source\h_grid.prg
+  * core\ChangeLog.txt
+    + Add MARKROW to GRID. See the existing MARKROW entry below.
+  ; Commit fdc9b5a.
+
+2026-12-08 16:35 UTC-0300 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\ChangeLog.txt
+    + Add the grid selection and BROWSE defaults changelog entry.
+  ; Commit bd1ab27.
+
+2026-12-08 16:34 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\ChangeLog.txt
+    - Delete the last entry to fix a PR problem.
+  ; Commit 894e216.
+
+2026-12-08 15:14 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\include\i_grid.ch
+  * core\source\h_grid.prg
+    ; Merge the 2-markrow branch into miguelsuizo-2-markrow.
+  ; Commit 12f4216.
+
+2026-12-08 10:16 UTC-0300 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\include\i_minigui_compat.ch
+  * core\source\h_grid.prg
+  * core\ChangeLog.txt
+    ! Fix BROWSE defaults and grid selection drawing under Wine. See the
+      existing grid selection entry below.
+  ; Commit 9f06d7b.
+
+2026-12-07 16:43 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
+  * core\.gitignore
+    * Ignore static library archives.
+  ; Commit cc4e226.
+
+2026-12-07 11:14 UTC+0100 Miguel Ingles <miguelsuizowin@gmail.com>
+  * core\include\i_windefs.ch
+  * core\source\h_form.prg
+  * core\source\h_grid.prg
+  * core\ChangeLog.txt
+    ! Cancel GRID in-place editing when clicking outside the cell. See the
+      existing outside-click entry below.
+  ; Commit ab4d337.
+
 2026-12-11 19:21 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\source\BuildLib.bat
     ! HM3264 build fails.
