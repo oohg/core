@@ -88,7 +88,7 @@ CLASS TGrid FROM TControl
    DATA aPicture                  INIT {}
    DATA aSelectedColors           INIT {}
    DATA aMarkRowSave              INIT Nil   // MARKROW: selected colors before enabling it
-   DATA uMarkRow                  INIT Nil   // MARKROW: NIL, .F., .T. or array of colors
+   DATA uMarkRow                  INIT Nil   // MARKROW: Nil, .F., .T. or array of colors
    DATA nMarkCol                  INIT 0     // MARKROW: current column without NAVIGATEBYCELL
    DATA aStopEdit                 INIT {}
    DATA aWhen                     INIT {}
