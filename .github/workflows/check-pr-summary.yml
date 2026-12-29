@@ -15,7 +15,7 @@ jobs:
 
       - name: Verify summary file was updated
         run: |
-          TARGET_FILE="PR_SUMMARIES.md" # Change this to your target file
+          TARGET_FILE="ChangeLog.txt"
 
           # Check if the file has added lines in the PR diff
           ADDED_LINES=$(git diff origin/${{ github.base_ref }}...HEAD -- "$TARGET_FILE" | grep '^+' | grep -v '^+++' | wc -l)
