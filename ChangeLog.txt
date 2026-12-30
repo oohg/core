@@ -26,6 +26,17 @@
   #696
   
 2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\source\c_controlmisc.c
+  * core\source\h_grid.prg
+    % GRID: much faster AddItem and InsertItem when loading many rows.
+      TGrid_CreateColorArray returns at once when there are no colors and
+      doesn't ask the listview for the rectangle of every cell of a new row.
+      ADDLISTVIEWITEMS and INSERTLISTVIEWITEM insert the row with the text and
+      image of its first column, so the parent window no longer gets
+      LVN_ITEMCHANGING and LVN_ITEMCHANGED for every row.
+  #684-PRG
+
+2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
   * core\source\h_grid.prg
     ! GRID: VScrollUpdate no longer changes the range and the page of the
       listview's vertical scroll bar. Wine's listview takes the rows to show

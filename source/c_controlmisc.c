@@ -700,7 +700,8 @@ HB_FUNC( IMAGELIST_SIZE )
 
 void ImageFillParameter( struct IMAGE_PARAMETER *pResult, PHB_ITEM pString )
 {
-   char empty[] = "";
+   /* static: pResult->cString may point to it after returning */
+   static char empty[] = "";
 
    if( pString && HB_IS_STRING( pString ) )
    {
