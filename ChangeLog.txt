@@ -33,6 +33,10 @@
       0 scrolls the view, -1 moves the row with up to two pages of rows and
       scrolls the view with more. XBROWSE always moves the current row.
   #688-PRG
+    ! GRID: VScrollUpdate no longer changes the range and the page of the
+      listview's vertical scroll bar. Wine's listview takes the rows to show
+      from its scroll bar. Follow-up of #668-PRG.
+  #683-PRG
 
 2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
   * core\source\h_grid.prg
