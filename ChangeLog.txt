@@ -27,6 +27,13 @@
   
 2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
   * core\source\h_grid.prg
+    ! GRID: VScrollUpdate no longer changes the range and the page of the
+      listview's vertical scroll bar. Wine's listview takes the rows to show
+      from its scroll bar. Follow-up of #668-PRG.
+  #683-PRG
+
+2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\source\h_grid.prg
     % GRID: custom draw no longer asks the listview for the text of every
       subitem so ON QUERYDATA of a VIRTUAL grid runs once per cell on each
       paint instead of twice. The subitem image is asked only when the grid
