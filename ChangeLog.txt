@@ -100,7 +100,7 @@
 
 2026-12-16 17:05 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
   * core\.github\workflows\build-harbour-3.2.0-x64.yml
-    * Update GitHub Actions for Node.js 24.
+    * Update GitHub Actions to Node.js 24.
   ; Commit 12dd705.
 
 2026-12-16 16:47 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
