@@ -10443,7 +10443,7 @@ int TGrid_Notify_CustomDraw( PHB_ITEM pSelf, LPARAM lParam, BOOL bByCell, int iR
       /* Get subitem's state */
       memset( &LI, 0, sizeof( LI ) );
       /* Subitem's image and text are not asked here. In a VIRTUAL grid each ListView_GetItem fires
-         one more LVN_GETDISPINFO (ON QUERYDATA): the text was never used, and the image is asked
+         one more LVN_GETDISPINFO (ON QUERYDATA): the text is never used, and the image is asked
          only at the post-paint stage (CDDS_SUBITEM | CDDS_ITEMPOSTPAINT), where it's painted. */
       /* The state (selected/focused) belongs to the row, so it's asked to the row.
          Windows also returns it for subitems, but Wine returns 0 when iSubItem > 0
