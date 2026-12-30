@@ -166,7 +166,7 @@
 2026-12-14 23:09 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
   * core\compile_MINGW.BAT
   * core\oohg.hbc
-    - Remove xhb from the default Harbour link libraries.
+    - Remove xhb from the default Harbour linked libraries.
   ; Commit f21205b.
 
 2026-12-14 21:12 UTC+0000 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
