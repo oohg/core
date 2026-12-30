@@ -503,9 +503,9 @@ METHOD Define2( ControlName, ParentForm, x, y, w, h, aHeaders, aWidths, aRows, ;
     */
    ::EditControls := editcontrols
 
-   If ::lCheckBoxes .AND. ::lPLM
+   IF ::lCheckBoxes .AND. ::lPLM
       OOHG_MsgError( "TGrid.Define2: CHECKBOXES and PAINTLEFTMARGIN clauses can not be used simultaneously. Program terminated." )
-   EndIf
+   ENDIF
 
    // When lNoShowAlways is not set (NIL) the selection is always shown, like in MiniGUI.
    // The @ ... BROWSE rule of i_minigui_compat.ch used to pass NIL and the selected row was not
