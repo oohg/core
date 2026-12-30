@@ -30,7 +30,7 @@
     % GRID: custom draw no longer asks the listview for the text of every
       subitem, so ON QUERYDATA of a VIRTUAL grid runs once per cell on each
       paint instead of twice. The subitem image is asked only when the grid
-      has an image list, and only once per cell.
+      has an image list and only once per cell.
     % GRID with MARKROW: changing the marked cell repaints only the current
       row (new method MarkRowRedraw).
   #681-PRG
