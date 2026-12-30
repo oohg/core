@@ -4219,8 +4219,8 @@ METHOD CurrentCol( nCol ) CLASS TOBrowseByCell
             ENDIF
          ENDIF
 
-         // Ensure cell is visible
-         ListView_RedrawItems( ::hWnd, ::nRowPos, ::ItemCount )
+         // Repaint the current row (only the column changed)
+         ListView_RedrawItems( ::hWnd, ::nRowPos, ::nRowPos )
       ENDIF
    ELSE
       ::nRowPos := ::CurrentRow
