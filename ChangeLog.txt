@@ -1076,7 +1076,7 @@
 
 2022-11-05 15:25 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\source\c_windows.c
-    * Pacify C compilar warning.
+    * Pacify C compiler warning.
 
 2022-11-05 15:22 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\source\c_winapimisc.c
