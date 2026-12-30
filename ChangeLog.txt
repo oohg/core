@@ -26,6 +26,13 @@
   #696
   
 2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\source\h_menu.prg
+    ! Closing a form hung when a control inside a TAB page had a context
+      menu. TMenuDropDown:Define now clears ::Container before ::Register(),
+      as TMenu:Define does.
+  #685-PRG
+
+2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
   * core\source\h_grid.prg
     % GRID: custom draw no longer asks the listview for the text of every
       subitem so ON QUERYDATA of a VIRTUAL grid runs once per cell on each
