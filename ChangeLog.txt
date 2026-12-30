@@ -14,6 +14,11 @@
  * Use #nnn-PRG to refer to a pull request.
  */
  
+2026-12-30 20:30 UTC+0000 Fernando Yurisich <fyurisich@oohg.org>
+  * .github\workflows\build-harbour-3.2.0-x64.yml
+    * Capture Harbour, OOHG, and smoke-test output in build logs.
+    + Upload available compiler and build logs as a workflow artifact.
+
 2026-12-29 17:09 UTC+0000 Fernando Yurisich <fyurisich@oohg.org>
   * core\include\oohg.h
   * core\source\h_application.prg
