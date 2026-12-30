@@ -26,6 +26,16 @@
   #696
   
 2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\include\oohg.h
+  * core\source\h_grid.prg
+  * core\source\h_windows.prg
+    ! GRID: TGrid's Events method sends LVN_KEYDOWN itself and doesn't pass
+      to the listview a key that was already processed. Wine's listview
+      ignores the answer to LVN_KEYDOWN, so with NAVIGATEBYCELL each arrow
+      key moved the selection twice.
+  #687-PRG
+
+2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
   * core\source\h_grid.prg
     % GRID: custom draw no longer asks the listview for the text of every
       subitem so ON QUERYDATA of a VIRTUAL grid runs once per cell on each

@@ -2611,6 +2611,12 @@ HB_FUNC_STATIC( TWINDOW_EVENTS )          /* METHOD Events( hWnd, nMsg, wParam, 
          break;
 
       case WM_NOTIFY:
+         if( ( (NMHDR FAR *) lParam )->code == LVN_KEYDOWN && _OOHG_TGrid_KeyDownSent( ( (NMHDR FAR *) lParam )->hwndFrom ) )
+         {
+            /* Already dispatched by TGrid's Events method, see TGrid_KeyDown() in h_grid.prg */
+            hb_retni( 0 );
+            break;
+         }
          _OOHG_Send( GetControlObjectByHandle( ( (NMHDR FAR *) lParam )->hwndFrom, TRUE ), s_Events_Notify );
          hb_vmPushNumInt( wParam );
          hb_vmPushNumInt( lParam );
