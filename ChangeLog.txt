@@ -499,7 +499,7 @@
 2025-11-20 20:09 UTC-0200 Jose Quintas <jmcquintas@gmail.com>
    * include\miniprint.ch
    * include\winprint.ch
-     #define __TA_DEFINED for group TA_ because errors on mingw
+     + #define __TA_DEFINED for group TA_ to fix errors on Mingw.
 
 2025-11-02 22:53 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\include\i_textbox.ch
