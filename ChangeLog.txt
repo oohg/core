@@ -26,6 +26,16 @@
   #696
   
 2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\source\h_browse.prg
+  * core\source\h_grid.prg
+  * core\source\h_xbrowse.prg
+    % GRID, BROWSE and XBROWSE with NAVIGATEBYCELL: when the current cell
+      moves, only the old and the new row are repainted. All rows from the
+      current one to the last one were repainted, so moving was slow in the
+      first rows.
+  #686-PRG
+
+2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
   * core\source\h_grid.prg
     % GRID: custom draw no longer asks the listview for the text of every
       subitem so ON QUERYDATA of a VIRTUAL grid runs once per cell on each
