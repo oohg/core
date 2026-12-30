@@ -32,7 +32,7 @@
       paint instead of twice. The subitem image is asked only when the grid
       has an image list and only once per cell.
     % GRID with MARKROW: changing the marked cell repaints only the current
-      row (new method MarkRowRedraw).
+      row (see new method MarkRowRedraw).
   #681-PRG
 
 2026-12-29 00:53 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
