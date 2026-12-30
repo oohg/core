@@ -27,6 +27,15 @@
   
 2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
   * core\source\h_grid.prg
+  * core\source\h_xbrowse.prg
+    + GRID: new function SetGridMouseWheel( n ) to choose what the mouse
+      wheel does: 1 moves the current row (default), n > 1 moves n rows,
+      0 scrolls the view, -1 moves the row with up to two pages of rows and
+      scrolls the view with more. XBROWSE always moves the current row.
+  #688-PRG
+
+2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\source\h_grid.prg
     % GRID: custom draw no longer asks the listview for the text of every
       subitem so ON QUERYDATA of a VIRTUAL grid runs once per cell on each
       paint instead of twice. The subitem image is asked only when the grid
