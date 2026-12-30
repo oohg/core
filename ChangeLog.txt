@@ -426,8 +426,8 @@
   * core\include\i_menu.ch
   * core\source\h_menu.prg
     + New command SET [STANDARD] MENU FONT TO <cFontName>, <nFontSize>
-      [BOLD] [CHARSET <nCharset>]. It sets the default font of the menus
-      of the application (only this application, unlike MiniGUI) and
+      [BOLD] [CHARSET <nCharset>]. It sets the default font of the
+      application's menus (only this application, unlike MiniGUI) and
       enables OWNERDRAW menus. Before, the "SET MENU <*x*>" rule of std.ch
       turned it into nothing.
     ! TMenu:Define() only sets the window's menu bar (SetMenu) and
