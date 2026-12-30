@@ -19,12 +19,22 @@
   * core\source\h_application.prg
     * Restore mutex-based locking as the default option to ensure 
       backward compatibility.
-    + App:GlobalMutex(.F.) selects critical-section locking; .T. selects
+    + App:GlobalMutex(.F.) selects critical-section locking, .T. selects
       mutex locking. Mode changes are rejected while the lock is held.
-    ; In critical-section mode, the mutex handle cannot synchronize with
+    ; In critical-section mode the mutex handle cannot synchronize with
       the library lock.
   #696
   
+2026-12-29 10:19 UTC+0100 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
+  * core\source\h_grid.prg
+    % GRID: custom draw no longer asks the listview for the text of every
+      subitem so ON QUERYDATA of a VIRTUAL grid runs once per cell on each
+      paint instead of twice. The subitem image is asked only when the grid
+      has an image list and only once per cell.
+    % GRID with MARKROW: changing the marked cell repaints only the current
+      row (new method MarkRowRedraw).
+  #681-PRG
+
 2026-12-29 00:53 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   + core\.github\workflows\check-pr-summary.yml
     + Add a workflow to check that pull requests add lines to ChangeLog.txt.
@@ -40,13 +50,13 @@
 
 2026-12-28 19:21 UTC-0300 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
   * core\source\h_combo.prg
-    + Added METHOD aItems to TCombo to get or set COMBOBOX items.
+    + Added method aItems to TCombo to get or set COMBOBOX items.
   ; Commit b2737a7.
   #690-PRG
 
 2026-12-28 16:47 UTC-0300 miguelsuizowin <39004471+miguelsuizowin@users.noreply.github.com>
   * core\source\h_combo.prg
-    ! DeleteAllItems also clears the internal item and value lists, so
+    ! DeleteAllItems also clears the internal item and value lists so
       removed items are not restored by AddItem or Refresh.
     * Value and ItemBySource retain their previous reset behavior.
   ; Commit 35dc17b.
@@ -90,7 +100,7 @@
 
 2026-12-16 17:05 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
   * core\.github\workflows\build-harbour-3.2.0-x64.yml
-    * Update GitHub Actions for Node.js 24.
+    * Update GitHub Actions to Node.js 24.
   ; Commit 12dd705.
 
 2026-12-16 16:47 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
@@ -114,14 +124,14 @@
   * core\compile_bcc.bat
   * core\source\common_make.bat
   * core\source\makelib*.bat
-    * Use the contributor name in copyright notices.
+    * Use the contributor's name in copyright notices.
   ; Commit cdcf6c2.
 
 2026-12-16 07:46 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
   * core\*.bat
   * core\resources\*.bat
   * core\source\*.bat
-    * Normalize batch-file copyright comments.
+    * Normalize copyright comments.
   ; Commit e1cfd4e.
 
 2026-12-16 07:46 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
@@ -138,7 +148,7 @@
   * core\source\*.c
   * core\resources\*.bat
   * core\oohg_license_template.txt
-    * Update copyright years to 2026.
+    * Update copyright year to 2026.
   ; Commit 82c618c.
 
 2026-12-15 01:47 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
@@ -156,7 +166,7 @@
 2026-12-14 23:09 UTC-0300 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
   * core\compile_MINGW.BAT
   * core\oohg.hbc
-    - Remove xhb from the default Harbour link libraries.
+    - Remove xhb from the default Harbour linked libraries.
   ; Commit f21205b.
 
 2026-12-14 21:12 UTC+0000 fyurisich & Copilot <3884477+fyurisich@users.noreply.github.com>
@@ -206,7 +216,7 @@
 
 2026-12-11 11:55 UTC-0300 Fernando Yurisich <fyurisich@users.sourceforge.net>
   * core\ChangeLog.txt
-    * Update the changelog.
+    * Update content.
   ; Commit ab14588.
 
 2026-12-10 11:03 UTC-0300 Miguel Ingles <miguelsuizowin@gmail.com>
@@ -257,7 +267,7 @@
   * core\.gitignore
   * core\ChangeLog.txt
   * core\include\i_grid.ch
-    ; Merge the 5-clic-fuera branch into pr/661.
+    ; Merge the 5-clic-fuera branch into PR 661.
   ; Commit fd95485.
 
 2026-12-09 13:08 UTC-0300 Miguel Ingles <miguelsuizowin@gmail.com>
@@ -416,8 +426,8 @@
   * core\include\i_menu.ch
   * core\source\h_menu.prg
     + New command SET [STANDARD] MENU FONT TO <cFontName>, <nFontSize>
-      [BOLD] [CHARSET <nCharset>]. It sets the default font of the menus
-      of the application (only this application, unlike MiniGUI) and
+      [BOLD] [CHARSET <nCharset>]. It sets the default font of the
+      application's menus (only this application, unlike MiniGUI) and
       enables OWNERDRAW menus. Before, the "SET MENU <*x*>" rule of std.ch
       turned it into nothing.
     ! TMenu:Define() only sets the window's menu bar (SetMenu) and
@@ -489,7 +499,7 @@
 2025-11-20 20:09 UTC-0200 Jose Quintas <jmcquintas@gmail.com>
    * include\miniprint.ch
    * include\winprint.ch
-     #define __TA_DEFINED for group TA_ because errors on mingw
+     + #define __TA_DEFINED for group TA_ to fix errors on Mingw.
 
 2025-11-02 22:53 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\include\i_textbox.ch
@@ -766,8 +776,8 @@
 
 2023-04-22 10:40 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\include\i_menu.ch
-    * Replace normal stringify result marker
-      with smart result marker in RELEASE clause.
+    * Replace normal stringify result marker with
+      smart result marker in RELEASE clause.
 
 2023-04-19 18:10 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\source\h_menu.prg
@@ -1066,7 +1076,7 @@
 
 2022-11-05 15:25 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\source\c_windows.c
-    * Pacify C compilar warning.
+    * Pacify C compiler warning.
 
 2022-11-05 15:22 UTC-0300 Fernando Yurisich <fyurisich@oohg.org>
   * core\source\c_winapimisc.c
