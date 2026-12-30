@@ -21,7 +21,7 @@
       backward compatibility.
     + App:GlobalMutex(.F.) selects critical-section locking, .T. selects
       mutex locking. Mode changes are rejected while the lock is held.
-    ; In critical-section mode the mutex handle cannot synchronize with
+    ; In critical section mode the mutex handle cannot synchronize with
       the library lock.
   #696
   
