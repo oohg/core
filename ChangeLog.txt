@@ -14,6 +14,12 @@
  * Use #nnn-PRG to refer to a pull request.
  */
  
+2026-12-31 02:44 UTC+0000 fyurisich <3884477+fyurisich@users.noreply.github.com>
+  * .github\workflows\build-harbour-3.2.0-x64.yml
+    * Update actions/upload-artifact to v6 and actions/download-artifact
+      to v7 for Node 24 compatibility.
+  #701-PRG
+
 2026-12-30 20:30 UTC+0000 Fernando Yurisich <fyurisich@oohg.org>
   * .github\workflows\build-harbour-3.2.0-x64.yml
     * Capture Harbour, OOHG, and smoke-test output in build logs.
