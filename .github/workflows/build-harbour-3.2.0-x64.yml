@@ -24,7 +24,7 @@ jobs:
           path: harbour
           persist-credentials: false
 
-      - name: Set up MINGW64 UCRT
+      - name: Set up MINGW64 UCRT64
         id: msys2
         uses: msys2/setup-msys2@v2
         with:
