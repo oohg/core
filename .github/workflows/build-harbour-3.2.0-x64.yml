@@ -24,7 +24,7 @@ jobs:
           path: harbour
           persist-credentials: false
 
-      - name: Set up MINGW64 UCRT
+      - name: Set up MINGW64 UCRT64
         id: msys2
         uses: msys2/setup-msys2@v2
         with:
@@ -212,7 +212,7 @@ jobs:
 
       - name: Upload compiler logs
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: compiler-logs-harbour-3.2.0-x64
           path: |
@@ -223,7 +223,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Upload development packages
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: oohg-harbour-3.2.0-x64
           path: |
@@ -241,7 +241,7 @@ jobs:
       contents: write
     steps:
       - name: Download build artifact
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v7
         with:
           name: oohg-harbour-3.2.0-x64
           path: release-assets
